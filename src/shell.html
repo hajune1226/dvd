@@ -4,135 +4,191 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>별빛 비디오 — DVD 2만 장 정리 게임</title>
-<meta name="claude:search" content="1인칭 3D 정리 게임. 어질러진 DVD 대여점 바닥의 DVD 2만 장을 집어, 케이스에 적힌 어이없는 줄거리를 읽고 장르별 선반에 꽂는다. 번 돈으로 장바구니, 장르 스캐너, 쓸어담기 집게, 정리 로봇을 사고 구역을 연다. Librarian 같은 청소·정리 인디 게임.">
+<meta name="claude:search" content="아늑한 1인칭 3D 정리 게임. 비 오는 밤, 2층짜리 동네 DVD 대여점 바닥에 쏟아진 DVD 2만 장을 집어 장르별 선반에 던져 넣는다. 표지 색으로 장르를 짐작하고, 바닥에 있을 때 두 줄짜리 엉뚱한 줄거리를 읽어 판단한다. 정리할수록 로파이 음악이 풍성해지고, 장바구니·장르 스캐너·쓸어담기 집게·레이더·정리 드론을 산다. Librarian 같은 코지 청소 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
+:root{--ink:#fff3e0;--soft:#e8d2b4;--mute:#b89a7a;--amber:#ffb547;--cream:#f8ecd4;--brown:#3a2416;--panel:rgba(46,26,16,.74);--line:rgba(255,206,150,.16);--good:#8fe08a;--bad:#ff7a6b}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#15121a;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:#f3eee8;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a100b;color:var(--ink);font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hide{display:none!important}
-.panel{background:rgba(18,14,24,.78);border:1px solid rgba(255,255,255,.09);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(10,4,0,.35),inset 0 1px 0 rgba(255,230,200,.08)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #hud{position:fixed;inset:0;pointer-events:none}
-#tl{position:absolute;left:18px;top:16px;padding:12px 18px;min-width:190px}
-#money{font-size:30px;font-weight:800;color:#ffd54a;letter-spacing:-.5px}
-#income{font-size:13px;color:#b9b2c4;margin-top:2px}
-#tc{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(520px,44vw);padding:10px 16px;text-align:center}
-#prog-label{font-size:14px;font-weight:700}
-#bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);margin:7px 0 6px;overflow:hidden}
-#barfill{height:100%;width:0;background:linear-gradient(90deg,#ff6fd8,#ffd54a);transition:width .3s}
-#zone-label{font-size:12px;color:#b9b2c4}
-#tr{position:absolute;right:18px;top:16px;padding:12px 18px;text-align:right}
-#clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-#rare{font-size:13px;color:#ffd54a;margin-top:2px}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-#aimlabel{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap}
-#card{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:340px;overflow:hidden;display:flex;flex-direction:column}
-#card .cv{height:92px;display:flex;align-items:flex-end;padding:10px 14px;font-weight:800;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-#card .body{padding:12px 16px 14px}
-#card .tt{font-size:19px;font-weight:800;line-height:1.3}
-#card .meta{font-size:12px;color:#a9a2b6;margin-top:4px}
-#card .cast{font-size:13px;margin-top:6px;color:#ddd}
-#card .star{color:#ffd54a}#card .star i{font-style:normal;font-size:10px;background:#ffd54a;color:#201a10;border-radius:4px;padding:1px 5px;margin-left:2px;vertical-align:1px}
-#card .gen{font-size:13px;margin-top:6px;font-weight:700}
-#card .q{color:#9aa0b0;font-weight:600}
-#card p{font-size:14px;line-height:1.62;margin-top:9px;color:#f0ebe4}
-#card .val{font-size:12px;color:#ffd54a;margin-top:9px}
-#card .rare{font-size:11px;background:#ffd54a;color:#201a10;border-radius:4px;padding:2px 6px;vertical-align:3px}
-#fwrap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 12px 10px;text-align:center}
-#filter-note{font-size:11px;color:#a9a2b6;margin-bottom:6px}
-#filters{display:flex;gap:6px;flex-wrap:nowrap}
-#filters.off{opacity:.38}
-.fchip{display:flex;align-items:center;gap:5px;font-size:13px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid transparent;white-space:nowrap}
-.fchip i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.fchip.on{background:rgba(255,255,255,.18);border-color:var(--c,#fff);font-weight:800}
-kbd{font-family:inherit;font-size:10px;color:#a9a2b6;background:rgba(0,0,0,.35);border-radius:4px;padding:1px 4px}
-#carry{position:absolute;right:18px;bottom:18px;padding:10px 18px;text-align:right;font-size:28px;font-weight:800}
-#carry small{display:block;font-size:12px;font-weight:500;color:#a9a2b6}
-#carry.full b{color:#ff6b6b}
-#keys{position:absolute;left:18px;top:112px;padding:10px 14px;font-size:12px;line-height:1.75;color:#cfc8d8}
-#toasts{position:absolute;left:18px;bottom:96px;display:flex;flex-direction:column-reverse;gap:6px;max-width:430px}
-.toast{background:rgba(18,14,24,.88);border-left:4px solid #8fd3ff;padding:8px 12px;border-radius:8px;font-size:14px;transition:opacity .4s,transform .4s}
-.toast.good{border-color:#5ee08a}.toast.bad{border-color:#ff6b6b}.toast.warn{border-color:#ffd54a}
-.toast.out{opacity:0;transform:translateX(-12px)}
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.62)}
-.box{width:min(640px,92vw);padding:34px 38px}
-.box h1{font-size:40px;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#ff6fd8,#ffd54a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.box .sub{color:#b9b2c4;margin-top:4px;font-size:15px}
-.box .story{margin-top:20px;font-size:15px;line-height:1.75;color:#e7e1ea}
-.box ul{margin:18px 0 0;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
-.box ul li{display:contents}
-.box ul b{color:#ffd54a;white-space:nowrap}
-.btns{display:flex;gap:10px;margin-top:26px}
-button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:800;background:#ffd54a;color:#1d1608}
-button.ghost{background:rgba(255,255,255,.1);color:#f3eee8}
-button:disabled{background:rgba(255,255,255,.08);color:#6f6879;cursor:default}
-#shop .box{width:min(720px,94vw);max-height:88vh;display:flex;flex-direction:column}
-#shop .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-#shop h2{font-size:26px;font-weight:900}
-#shop-money{font-size:26px;font-weight:900;color:#ffd54a}
-#shop-list{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-.item{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.05)}
-.item.hl{background:rgba(255,213,74,.1);border:1px solid rgba(255,213,74,.3)}
-.item.locked{opacity:.45}
-.item .info{flex:1}
-.item .nm{font-size:16px;font-weight:800}
-.item .lv{font-size:11px;color:#a9a2b6;font-weight:600;margin-left:6px}
-.item .ds{font-size:13px;color:#b9b2c4;margin-top:3px;line-height:1.5}
-.item .chg{font-size:13px;margin-top:4px;color:#ddd}
-.item .buy button{min-width:96px}
-.lockt,.maxt{font-size:12px;color:#a9a2b6;white-space:nowrap}
-#shop .foot{font-size:12px;color:#a9a2b6;margin-top:12px;text-align:right}
-#pause .box{text-align:center;cursor:pointer}
+#mp{position:absolute;left:20px;top:18px;padding:12px 20px 12px 14px;display:flex;gap:12px;align-items:center}
+#mp svg{width:38px;height:38px;flex:none}
+#money{font-family:"Jua";font-size:32px;line-height:1;color:var(--amber)}
+#income{font-size:13px;color:var(--mute);margin-top:3px}
+#todo{position:absolute;left:20px;top:96px;width:280px;padding:13px 16px}
+#todo h4{font-family:"Jua";font-weight:400;font-size:15px;color:var(--amber);margin-bottom:7px}
+#todo li{list-style:none;font-size:14px;line-height:1.45;padding:3px 0 3px 22px;position:relative;color:var(--soft)}
+#todo li::before{content:"";position:absolute;left:2px;top:7px;width:11px;height:11px;border-radius:4px;border:2px solid var(--mute)}
+#todo li.done{color:var(--mute);text-decoration:line-through;opacity:.7}
+#todo li.done::before{background:var(--good);border-color:var(--good)}
+#todo li.cur{color:var(--ink)}
+#todo li.cur::before{border-color:var(--amber);box-shadow:0 0 8px var(--amber)}
+#prog{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(560px,44vw);padding:11px 20px 12px;text-align:center}
+#floorname{font-family:"Jua";font-size:16px;color:var(--amber)}
+#bar{height:12px;border-radius:8px;background:rgba(0,0,0,.35);margin:8px 0 7px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#barfill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ff7a59,#ffb547,#ffe08a);transition:width .4s;box-shadow:0 0 12px rgba(255,181,71,.6)}
+#proglabel{font-size:13px;color:var(--soft)}
+#tr{position:absolute;right:20px;top:18px;padding:11px 18px;text-align:right}
+#clock{font-family:"Jua";font-size:28px;line-height:1}
+#rare{font-size:13px;color:#ffd977;margin-top:4px}
+#music{font-size:12px;color:var(--mute);margin-top:3px}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+#cross::before,#cross::after{content:"";position:absolute;background:rgba(255,243,224,.9);border-radius:2px;box-shadow:0 0 3px rgba(0,0,0,.6)}
+#cross::before{left:10px;top:3px;width:2px;height:16px}#cross::after{top:10px;left:3px;width:16px;height:2px}
+#cross.hot::before,#cross.hot::after{background:var(--amber)}
+#aimlabel{position:absolute;left:50%;top:calc(50% + 28px);transform:translateX(-50%);padding:7px 14px;font-size:15px;white-space:nowrap}
+#card{position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(.6deg);width:380px;background:var(--cream);color:var(--brown);border-radius:12px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;border:1px solid #e3cfa9}
+#card::after{content:"";position:absolute;inset:6px;border:1.5px dashed rgba(120,80,40,.25);border-radius:9px;pointer-events:none}
+#card canvas{width:104px;height:146px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#card .tt{font-family:"Jua";font-size:21px;line-height:1.2;color:#2a160a;padding-right:54px}
+#card .meta{font-size:12px;color:#8a6a4a;margin-top:5px}
+#card .cast{font-size:13px;margin-top:6px}
+#card .star{font-weight:700;color:#b4570f}
+#card .star i{font-style:normal;font-family:"Jua";font-size:11px;background:linear-gradient(90deg,#ffb547,#ff7a3c);color:#fff;border-radius:6px;padding:1px 6px;margin-left:3px}
+#card .gen{font-size:13px;margin-top:6px}
+#card .gen b{font-family:"Jua";font-weight:400;font-size:14px;padding:1px 8px;border-radius:7px;color:#fff}
+#card .q{color:#9a7a5a}
+#card .syn{grid-column:1/-1;font-family:"Jua";font-size:17px;line-height:1.5;color:#2a160a;border-top:1.5px dashed rgba(120,80,40,.3);padding-top:10px}
+#card .syn span{display:block}
+#card .syn span+span{color:#b4570f}
+#card .stamp{position:absolute;right:16px;top:14px;font-family:"Jua";font-size:12px;color:#c0392b;border:2px solid #c0392b;border-radius:6px;padding:1px 6px;transform:rotate(8deg);opacity:.75}
+#card .stamp.gold{color:#b8860b;border-color:#b8860b}
+#hotbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:7px 10px 9px;text-align:center}
+#fnote{font-size:12px;color:var(--mute);margin-bottom:7px}
+#filters{display:flex;gap:4px}
+#filters.off{opacity:.42}
+.fc{display:flex;align-items:center;gap:4px;font-size:12.5px;padding:4px 7px 4px 5px;border-radius:11px;background:rgba(0,0,0,.22);border:1.5px solid transparent;white-space:nowrap}
+.fc i{width:11px;height:11px;border-radius:4px;display:inline-block}
+.fc.on{background:rgba(255,220,170,.16);border-color:var(--c,#fff3e0)}
+kbd{font-family:"Jua";font-size:11px;color:var(--mute);background:rgba(0,0,0,.3);border-radius:5px;padding:0 5px}
+#carry{position:absolute;right:20px;bottom:18px;padding:10px 18px 10px 14px;display:flex;gap:12px;align-items:center}
+#carry svg{width:44px;height:44px}
+#carryn{font-family:"Jua";font-size:30px;line-height:1}
+#carry small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+#carry.full #carryn{color:var(--bad)}
+#keys{position:absolute;right:20px;bottom:96px;text-align:right;padding:10px 14px;font-size:12.5px;line-height:1.8;color:var(--soft)}
+@media (max-height:700px){#keys{display:none}}
+#keys b{font-family:"Jua";font-weight:400;color:var(--amber)}
+#toasts{position:absolute;left:50%;top:128px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.toast{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);padding:8px 16px;border-radius:12px;font-size:15px;transition:opacity .5s,transform .5s;white-space:nowrap}
+.toast.good{color:var(--good)}.toast.bad{color:var(--bad)}.toast.warn{color:#ffd977}.toast.big{font-family:"Jua";font-size:22px;color:var(--amber);padding:10px 22px}
+.toast.out{opacity:0;transform:translateY(-8px)}
+#pops{position:absolute;inset:0;overflow:hidden}
+.pop{position:absolute;font-family:"Jua";font-size:20px;color:var(--amber);text-shadow:0 2px 6px rgba(0,0,0,.6);transform:translate(-50%,-50%);animation:pop 1s ease-out forwards}
+.pop.bad{color:var(--bad)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(26,14,8,.3),rgba(16,8,4,.82))}
+.box{width:min(680px,92vw);padding:34px 40px;max-height:94vh;overflow:auto}
+.logo{font-family:"Jua";font-size:58px;line-height:1.05;color:#ffd9a0;text-shadow:0 0 18px rgba(255,150,60,.8),0 0 42px rgba(255,110,40,.5)}
+.logo small{display:block;font-size:20px;color:var(--amber);text-shadow:none;margin-top:8px}
+.story{margin-top:18px;font-size:16px;line-height:1.75;color:var(--soft)}
+.rules{margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px;line-height:1.55}
+.rules b{font-family:"Jua";font-weight:400;color:var(--amber);white-space:nowrap}
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+button{font-family:"Jua";cursor:pointer;border:0;border-radius:14px;padding:13px 26px;font-size:18px;background:linear-gradient(180deg,#ffc76a,#ff9a3c);color:#3a1d08;box-shadow:0 4px 0 #b8621f,0 8px 18px rgba(0,0,0,.3);transition:transform .08s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 2px 0 #b8621f}
+button.ghost{background:rgba(255,230,200,.1);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+button:disabled{background:rgba(255,255,255,.07);color:#7a6858;box-shadow:none;cursor:default;transform:none}
+#shop .box{width:min(880px,95vw);display:flex;flex-direction:column}
+#shop .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+#shop h2{font-family:"Jua";font-weight:400;font-size:30px;color:#ffd9a0}
+#shop h2 small{display:block;font-family:"Gowun Dodum";font-size:13px;color:var(--mute);margin-top:2px}
+#shopmoney{font-family:"Jua";font-size:30px;color:var(--amber)}
+#shoplist{overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px}
+.it{display:flex;gap:12px;padding:14px;border-radius:14px;background:rgba(255,220,180,.06);border:1px solid var(--line)}
+.it.hl{background:rgba(255,181,71,.12);border-color:rgba(255,181,71,.45)}
+.it.locked{opacity:.45}
+.ic{flex:none;width:46px;height:46px;border-radius:12px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.ic svg{width:30px;height:30px}
+.it .bd{flex:1;min-width:0}
+.it .nm{font-family:"Jua";font-size:18px;color:var(--ink)}
+.pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px}
+.pips i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15)}.pips i.on{background:var(--amber)}
+.it .ds{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.5}
+.it .ch{font-size:13.5px;margin-top:6px;color:var(--soft)}.it .ch b{color:var(--amber);font-weight:400;font-family:"Jua"}
+.it .by{margin-top:9px}
+.it .by button{padding:8px 16px;font-size:16px;border-radius:11px}
+.lk{font-size:13px;color:var(--mute)}
+#shop .foot{font-size:13px;color:var(--mute);margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+.set{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:center;font-size:15px}
+.set label{font-family:"Jua";color:var(--amber)}
+input[type=range]{width:100%;accent-color:#ffb547;height:24px}
+select{font-family:inherit;font-size:15px;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+#credits{margin-top:18px;font-size:15px;line-height:2;color:var(--soft);text-align:center}
+#credits b{font-family:"Jua";font-weight:400;color:var(--amber)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="vignette"></div>
 <div id="hud" class="hide">
- <div id="tl" class="panel"><div id="money">$0</div><div id="income"></div></div>
- <div id="tc" class="panel"><div id="prog-label"></div><div id="bar"><div id="barfill"></div></div><div id="zone-label"></div></div>
- <div id="tr" class="panel"><div id="clock">00:00</div><div id="rare"></div></div>
+ <div id="pops"></div>
+ <div id="mp" class="panel"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffb547"/><circle cx="20" cy="20" r="12.5" fill="#ffcd73" stroke="#e08a2a" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-family="Jua" font-size="16" fill="#9a4f10">$</text></svg><div><div id="money">$0</div><div id="income"></div></div></div>
+ <div id="todo" class="panel"><h4>오늘의 할 일</h4><ul id="todolist"></ul></div>
+ <div id="prog" class="panel"><div id="floorname"></div><div id="bar"><div id="barfill"></div></div><div id="proglabel"></div></div>
+ <div id="tr" class="panel"><div id="clock">00:00</div><div id="rare"></div><div id="music"></div></div>
  <div id="cross"></div>
  <div id="aimlabel" class="panel hide"></div>
- <div id="card" class="panel hide"></div>
+ <div id="card" class="hide"></div>
  <div id="toasts"></div>
- <div id="fwrap" class="panel"><div id="filter-note"></div><div id="filters"></div></div>
- <div id="carry" class="panel"></div>
- <div id="keys" class="panel"><b>WASD</b> 이동 · <b>마우스</b> 시점<br><b>클릭/E</b> 집기·선반에 꽂기<br><b>Q</b> 들고 있는 DVD 내려놓기<br><b>B</b> 상점 · <b>0~8/휠</b> 장르 필터 · <b>H</b> 도움말 숨기기</div>
+ <div id="hotbar" class="panel"><div id="fnote"></div><div id="filters"></div></div>
+ <div id="carry" class="panel"><svg viewBox="0 0 48 48"><path d="M8 18h32l-4 22H12z" fill="#c98a4b" stroke="#7a4a22" stroke-width="2"/><path d="M14 18c0-8 20-8 20 0" fill="none" stroke="#7a4a22" stroke-width="3"/><path d="M12 25h24M13 31h22M14 37h20" stroke="#8f5a2c" stroke-width="2"/><rect x="15" y="11" width="9" height="12" rx="1" fill="#2b2b2b" transform="rotate(-12 19 17)"/><rect x="23" y="10" width="9" height="12" rx="1" fill="#3a3a3a" transform="rotate(10 27 16)"/></svg><div><div id="carryn">0 / 5</div><small id="carrys">장바구니</small></div></div>
+ <div id="keys" class="panel"><b>WASD</b> 이동 · <b>마우스</b> 시점<br><b>좌클릭</b> 집기 · 선반 조준 시 전부 꽂기<br><b>우클릭</b> 한 장 던지기 (누르면 연속)<br><b>Q</b> 내려놓기 · <b>F</b> 레이더 · <b>B</b> 상점 · <b>M</b> 음악<br><b>0~8 / 휠</b> 장르 필터 · <b>H</b> 안내 숨기기</div>
 </div>
 
 <div id="start" class="overlay">
  <div class="box panel">
-  <h1>★ 별빛 비디오</h1>
-  <div class="sub">DVD 2만 장 정리 게임 · 플레이 목표 약 1시간</div>
-  <div class="story">10년 동안 문 닫혀 있던 동네 DVD 대여점을 물려받았습니다. 가게 바닥에는 DVD 20,000장이 산처럼 쌓여 있습니다. 케이스마다 적힌 (어이없는) 줄거리를 읽고 장르를 맞혀 선반에 꽂으세요. 번 돈으로 장비를 사고, 닫힌 구역을 열고, 로봇을 고용하세요.</div>
-  <ul>
-   <li><b>클릭 / E</b><span>DVD 집기 · 조준한 선반에 꽂기</span></li>
-   <li><b>장르 판단</b><span>장르가 맞으면 돈, 틀리면 바닥으로 튕겨 나감(−$1)</span></li>
-   <li><b>B</b><span>상점: 장바구니·장르 스캐너·쓸어담기 집게·로봇·구역 개방</span></li>
-   <li><b>★ 한정판</b><span>금색 DVD 40장. 라벨이 없어 줄거리로만 장르를 알 수 있음, 1장 $60</span></li>
-   <li><b>저장</b><span>10초마다 이 브라우저에 자동 저장</span></li>
-  </ul>
-  <div class="btns"><button id="btn-new">새로 시작</button><button id="btn-cont" class="ghost hide">이어하기</button></div>
+  <div class="logo">★ 별빛 비디오<small>DVD 20,000장 정리 대작전</small></div>
+  <div class="story">비 오는 밤, 10년 동안 문 닫혀 있던 동네 DVD 대여점을 물려받았습니다. 2층짜리 가게 바닥에 DVD 2만 장이 쏟아져 있습니다. 표지 색으로 장르를 짐작하고, 바닥에 있을 때 줄거리를 읽어 확인하세요. 손에 드는 순간 뒷면만 보입니다.</div>
+  <div class="rules">
+   <b>바닥의 DVD</b><span>조준하면 대여 카드가 뜹니다. 같은 색 러그가 깔린 코너가 그 장르입니다.</span>
+   <b>던지기</b><span>우클릭으로 한 장씩 선반에 던져 넣으세요. 맞으면 쏙, 틀리면 튕겨 나옵니다(−$1).</span>
+   <b>성장</b><span>선반 한 줄을 채우면 보너스. 정리할수록 음악이 풍성해지고, 1층에서 1,600장을 정리하면 2층이 열립니다.</span>
+   <b>★ 한정판</b><span>금색 DVD 40장은 라벨이 없어 줄거리로만 장르를 알 수 있습니다.</span>
+  </div>
+  <div class="btns"><button id="bnew">새로 시작</button><button id="bcont" class="ghost hide">이어하기</button></div>
  </div>
 </div>
-<div id="pause" class="overlay hide"><div class="box panel"><h1 style="font-size:30px">일시 정지</h1><div class="sub" style="margin-top:10px">화면을 클릭하면 계속합니다</div></div></div>
+<div id="pause" class="overlay hide">
+ <div class="box panel">
+  <div class="logo" style="font-size:40px">잠깐 쉬는 중</div>
+  <div class="set">
+   <label>음악</label><input id="vmus" type="range" min="0" max="100" value="60">
+   <label>효과음</label><input id="vsfx" type="range" min="0" max="100" value="70">
+   <label>마우스 감도</label><input id="vsens" type="range" min="20" max="200" value="100">
+   <label>그래픽</label><select id="vq"><option value="high">높음 (빛 번짐 효과)</option><option value="low">보통 (빠름)</option></select>
+  </div>
+  <div class="btns"><button id="bresume">계속하기</button><button id="breset" class="ghost">처음부터 다시</button></div>
+ </div>
+</div>
 <div id="shop" class="overlay hide">
  <div class="box panel">
-  <div class="head"><h2>🛒 상점</h2><div id="shop-money"></div></div>
-  <div id="shop-list"></div>
-  <div class="foot">상점을 열어 둔 동안에도 로봇과 대여 수입은 계속됩니다 · <b>B</b>키로 닫기 <button id="shop-close" class="ghost" style="margin-left:10px;padding:8px 16px">닫기</button></div>
+  <div class="head"><h2>점장의 장비 카탈로그<small>열어 둔 동안에도 드론과 대여 수입은 계속됩니다</small></h2><div id="shopmoney"></div></div>
+  <div id="shoplist"></div>
+  <div class="foot"><span><b>B</b>키로 닫기</span><button id="bshopx" class="ghost" style="padding:8px 18px;font-size:16px">닫기</button></div>
  </div>
 </div>
 <div id="win" class="overlay hide">
  <div class="box panel" style="text-align:center">
-  <h1>정리 완료!</h1>
-  <div class="story">DVD 20,000장이 모두 제자리를 찾았습니다.<br>별빛 비디오, 오늘 다시 문을 엽니다.</div>
-  <div class="story">플레이 시간 <b id="win-time"></b> · 남은 돈 <b id="win-money"></b></div>
-  <div class="btns" style="justify-content:center"><button id="btn-restart">처음부터 다시</button></div>
+  <div class="logo">정리 완료!<small>별빛 비디오, 오늘 다시 문을 엽니다</small></div>
+  <div class="story">플레이 시간 <b id="wtime"></b> · 남은 돈 <b id="wmoney"></b> · 한정판 <b id="wrare"></b></div>
+  <div id="credits">주연 <b>김하준</b> (대배우)<br>출연 <b>송린 · 안희랑 · 김하진</b><br>특별 출연 염소, 비둘기, 닭 두 마리</div>
+  <div class="btns" style="justify-content:center"><button id="brestart">처음부터 다시</button></div>
  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 /*DATA*/
 </script>
