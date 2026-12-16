@@ -1,0 +1,13 @@
+{
+  "name": "starlight-video-dvd",
+  "version": "2.0.0",
+  "description": "별빛 비디오 — DVD 2만 장 정리 3D 웹게임",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo no build needed"
+  },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
