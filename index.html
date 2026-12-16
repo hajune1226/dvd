@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별빛 비디오 — DVD 2만 장 정리 게임</title>
+<meta name="claude:search" content="1인칭 3D 정리 게임. 어질러진 DVD 대여점 바닥의 DVD 2만 장을 집어, 케이스에 적힌 어이없는 줄거리를 읽고 장르별 선반에 꽂는다. 번 돈으로 장바구니, 장르 스캐너, 쓸어담기 집게, 정리 로봇을 사고 구역을 연다. Librarian 같은 청소·정리 인디 게임.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#15121a;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:#f3eee8;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+.panel{background:rgba(18,14,24,.78);border:1px solid rgba(255,255,255,.09);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+#hud{position:fixed;inset:0;pointer-events:none}
+#tl{position:absolute;left:18px;top:16px;padding:12px 18px;min-width:190px}
+#money{font-size:30px;font-weight:800;color:#ffd54a;letter-spacing:-.5px}
+#income{font-size:13px;color:#b9b2c4;margin-top:2px}
+#tc{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(520px,44vw);padding:10px 16px;text-align:center}
+#prog-label{font-size:14px;font-weight:700}
+#bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);margin:7px 0 6px;overflow:hidden}
+#barfill{height:100%;width:0;background:linear-gradient(90deg,#ff6fd8,#ffd54a);transition:width .3s}
+#zone-label{font-size:12px;color:#b9b2c4}
+#tr{position:absolute;right:18px;top:16px;padding:12px 18px;text-align:right}
+#clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#rare{font-size:13px;color:#ffd54a;margin-top:2px}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+#aimlabel{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+#card{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:340px;overflow:hidden;display:flex;flex-direction:column}
+#card .cv{height:92px;display:flex;align-items:flex-end;padding:10px 14px;font-weight:800;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#card .body{padding:12px 16px 14px}
+#card .tt{font-size:19px;font-weight:800;line-height:1.3}
+#card .meta{font-size:12px;color:#a9a2b6;margin-top:4px}
+#card .cast{font-size:13px;margin-top:6px;color:#ddd}
+#card .star{color:#ffd54a}#card .star i{font-style:normal;font-size:10px;background:#ffd54a;color:#201a10;border-radius:4px;padding:1px 5px;margin-left:2px;vertical-align:1px}
+#card .gen{font-size:13px;margin-top:6px;font-weight:700}
+#card .q{color:#9aa0b0;font-weight:600}
+#card p{font-size:14px;line-height:1.62;margin-top:9px;color:#f0ebe4}
+#card .val{font-size:12px;color:#ffd54a;margin-top:9px}
+#card .rare{font-size:11px;background:#ffd54a;color:#201a10;border-radius:4px;padding:2px 6px;vertical-align:3px}
+#fwrap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 12px 10px;text-align:center}
+#filter-note{font-size:11px;color:#a9a2b6;margin-bottom:6px}
+#filters{display:flex;gap:6px;flex-wrap:nowrap}
+#filters.off{opacity:.38}
+.fchip{display:flex;align-items:center;gap:5px;font-size:13px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid transparent;white-space:nowrap}
+.fchip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fchip.on{background:rgba(255,255,255,.18);border-color:var(--c,#fff);font-weight:800}
+kbd{font-family:inherit;font-size:10px;color:#a9a2b6;background:rgba(0,0,0,.35);border-radius:4px;padding:1px 4px}
+#carry{position:absolute;right:18px;bottom:18px;padding:10px 18px;text-align:right;font-size:28px;font-weight:800}
+#carry small{display:block;font-size:12px;font-weight:500;color:#a9a2b6}
+#carry.full b{color:#ff6b6b}
+#keys{position:absolute;left:18px;top:112px;padding:10px 14px;font-size:12px;line-height:1.75;color:#cfc8d8}
+#toasts{position:absolute;left:18px;bottom:96px;display:flex;flex-direction:column-reverse;gap:6px;max-width:430px}
+.toast{background:rgba(18,14,24,.88);border-left:4px solid #8fd3ff;padding:8px 12px;border-radius:8px;font-size:14px;transition:opacity .4s,transform .4s}
+.toast.good{border-color:#5ee08a}.toast.bad{border-color:#ff6b6b}.toast.warn{border-color:#ffd54a}
+.toast.out{opacity:0;transform:translateX(-12px)}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,8,14,.62)}
+.box{width:min(640px,92vw);padding:34px 38px}
+.box h1{font-size:40px;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#ff6fd8,#ffd54a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box .sub{color:#b9b2c4;margin-top:4px;font-size:15px}
+.box .story{margin-top:20px;font-size:15px;line-height:1.75;color:#e7e1ea}
+.box ul{margin:18px 0 0;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.box ul li{display:contents}
+.box ul b{color:#ffd54a;white-space:nowrap}
+.btns{display:flex;gap:10px;margin-top:26px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:800;background:#ffd54a;color:#1d1608}
+button.ghost{background:rgba(255,255,255,.1);color:#f3eee8}
+button:disabled{background:rgba(255,255,255,.08);color:#6f6879;cursor:default}
+#shop .box{width:min(720px,94vw);max-height:88vh;display:flex;flex-direction:column}
+#shop .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+#shop h2{font-size:26px;font-weight:900}
+#shop-money{font-size:26px;font-weight:900;color:#ffd54a}
+#shop-list{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.item{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.05)}
+.item.hl{background:rgba(255,213,74,.1);border:1px solid rgba(255,213,74,.3)}
+.item.locked{opacity:.45}
+.item .info{flex:1}
+.item .nm{font-size:16px;font-weight:800}
+.item .lv{font-size:11px;color:#a9a2b6;font-weight:600;margin-left:6px}
+.item .ds{font-size:13px;color:#b9b2c4;margin-top:3px;line-height:1.5}
+.item .chg{font-size:13px;margin-top:4px;color:#ddd}
+.item .buy button{min-width:96px}
+.lockt,.maxt{font-size:12px;color:#a9a2b6;white-space:nowrap}
+#shop .foot{font-size:12px;color:#a9a2b6;margin-top:12px;text-align:right}
+#pause .box{text-align:center;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="hud" class="hide">
+ <div id="tl" class="panel"><div id="money">$0</div><div id="income"></div></div>
+ <div id="tc" class="panel"><div id="prog-label"></div><div id="bar"><div id="barfill"></div></div><div id="zone-label"></div></div>
+ <div id="tr" class="panel"><div id="clock">00:00</div><div id="rare"></div></div>
+ <div id="cross"></div>
+ <div id="aimlabel" class="panel hide"></div>
+ <div id="card" class="panel hide"></div>
+ <div id="toasts"></div>
+ <div id="fwrap" class="panel"><div id="filter-note"></div><div id="filters"></div></div>
+ <div id="carry" class="panel"></div>
+ <div id="keys" class="panel"><b>WASD</b> 이동 · <b>마우스</b> 시점<br><b>클릭/E</b> 집기·선반에 꽂기<br><b>Q</b> 들고 있는 DVD 내려놓기<br><b>B</b> 상점 · <b>0~8/휠</b> 장르 필터 · <b>H</b> 도움말 숨기기</div>
+</div>
+
+<div id="start" class="overlay">
+ <div class="box panel">
+  <h1>★ 별빛 비디오</h1>
+  <div class="sub">DVD 2만 장 정리 게임 · 플레이 목표 약 1시간</div>
+  <div class="story">10년 동안 문 닫혀 있던 동네 DVD 대여점을 물려받았습니다. 가게 바닥에는 DVD 20,000장이 산처럼 쌓여 있습니다. 케이스마다 적힌 (어이없는) 줄거리를 읽고 장르를 맞혀 선반에 꽂으세요. 번 돈으로 장비를 사고, 닫힌 구역을 열고, 로봇을 고용하세요.</div>
+  <ul>
+   <li><b>클릭 / E</b><span>DVD 집기 · 조준한 선반에 꽂기</span></li>
+   <li><b>장르 판단</b><span>장르가 맞으면 돈, 틀리면 바닥으로 튕겨 나감(−$1)</span></li>
+   <li><b>B</b><span>상점: 장바구니·장르 스캐너·쓸어담기 집게·로봇·구역 개방</span></li>
+   <li><b>★ 한정판</b><span>금색 DVD 40장. 라벨이 없어 줄거리로만 장르를 알 수 있음, 1장 $60</span></li>
+   <li><b>저장</b><span>10초마다 이 브라우저에 자동 저장</span></li>
+  </ul>
+  <div class="btns"><button id="btn-new">새로 시작</button><button id="btn-cont" class="ghost hide">이어하기</button></div>
+ </div>
+</div>
+<div id="pause" class="overlay hide"><div class="box panel"><h1 style="font-size:30px">일시 정지</h1><div class="sub" style="margin-top:10px">화면을 클릭하면 계속합니다</div></div></div>
+<div id="shop" class="overlay hide">
+ <div class="box panel">
+  <div class="head"><h2>🛒 상점</h2><div id="shop-money"></div></div>
+  <div id="shop-list"></div>
+  <div class="foot">상점을 열어 둔 동안에도 로봇과 대여 수입은 계속됩니다 · <b>B</b>키로 닫기 <button id="shop-close" class="ghost" style="margin-left:10px;padding:8px 16px">닫기</button></div>
+ </div>
+</div>
+<div id="win" class="overlay hide">
+ <div class="box panel" style="text-align:center">
+  <h1>정리 완료!</h1>
+  <div class="story">DVD 20,000장이 모두 제자리를 찾았습니다.<br>별빛 비디오, 오늘 다시 문을 엽니다.</div>
+  <div class="story">플레이 시간 <b id="win-time"></b> · 남은 돈 <b id="win-money"></b></div>
+  <div class="btns" style="justify-content:center"><button id="btn-restart">처음부터 다시</button></div>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== DVD 설명 데이터 (어이없는 버전) =====
+const GENRES=[
+ {name:'액션',color:[0.90,0.28,0.30]},
+ {name:'코미디',color:[0.96,0.77,0.10]},
+ {name:'로맨스',color:[1.00,0.44,0.68]},
+ {name:'공포',color:[0.55,0.36,0.96]},
+ {name:'SF',color:[0.13,0.76,0.90]},
+ {name:'애니메이션',color:[1.00,0.54,0.24]},
+ {name:'다큐멘터리',color:[0.25,0.73,0.31]},
+ {name:'드라마',color:[0.30,0.49,1.00]}];
+
+const TXT=[
+// 액션
+{A:['분노의','최후의','강철','붉은','블랙','라스트','폭풍의','무법','언더커버','크로스파이어'],
+ B:['추격자','탈출','복수','결투','특수부대','미션','리모컨','카운트다운','레이드','저격수'],
+ s1:['은퇴한 특수요원 {n|이|가} 동네 마트 1+1 행사장에서 마지막 임무를 받는다.',
+     '전직 킬러 {n}, 이번엔 잃어버린 TV 리모컨을 되찾기 위해 다시 총을 든다.',
+     '세계 최강 경호원 {n|이|가} 지켜야 할 대상은 대통령이 아니라 대통령의 금붕어다.',
+     '폭탄 해체 전문가 {n|은|는} 빨간 선과 파란 선 중 하나를 잘라야 하는데, 색맹이다.',
+     '악당 조직이 전 세계 치킨 무를 독점했다. 한 남자가 일어선다.',
+     '택배 기사 {n|은|는} 오늘 안에 박스 하나를 반드시 배송해야 한다. 그 박스가 핵폭탄만 아니었다면.'],
+ s2:['폭발이 4초에 한 번씩 일어나고, 주인공은 단 한 번도 뒤돌아보지 않는다.',
+     '헬기에서 오토바이로, 오토바이에서 쇼핑카트로 갈아타는 추격전이 펼쳐진다.',
+     '총알 {k}발을 맞고도 주인공은 "괜찮아, 스쳤어"라고 말한다.',
+     '모든 문은 발차기로만 열린다. 문손잡이는 끝까지 등장하지 않는다.',
+     '남은 시간은 {h}분. 그런데 주인공이 중간에 국밥을 먹으러 간다.',
+     '격투 장면만 52분이다.'],
+ s3:['촬영 중 부서진 자동차 {k}대, 남은 대본 0장.',
+     '"총알은 피하는 게 아니라 설득하는 거다."',
+     '감독은 촬영 내내 "더 크게 터뜨려"라는 말만 400번 했다.',
+     '주인공의 선글라스는 폭발 속에서도 단 한 번 벗겨지지 않는다.',
+     '속편 제목은 「진짜 마지막 작전 3」이다.',
+     '"기다려라. 아직 스트레칭이 안 끝났다."']},
+// 코미디
+{A:['수상한','못 말리는','엉망진창','오늘도','대환장','우당탕','어쩌다','기막힌','뻔뻔한','슬기로운'],
+ B:['삼촌','가족','결혼식','동창회','휴가','사장님','이웃들','수학여행','반장','하숙집'],
+ s1:['자기가 고양이라고 굳게 믿는 회계사 {n}의 출근 첫날.',
+     '결혼식 하루 전 신랑이 사라졌다. 알고 보니 축가 연습하러 간 노래방에 갇혀 있었다.',
+     '동네 치킨집 사장 {n|이|가} 실수로 국가대표 축구팀 감독이 된다.',
+     '거짓말을 하면 코 대신 귀가 커지는 정치인 {n}.',
+     '할머니 셋이 재미로 힙합 오디션에 나갔다가 우승해 버린다.',
+     '{n|은|는} 로또 1등에 당첨됐다. 그 복권을 비둘기가 물고 날아갔다.'],
+ s2:['오해가 오해를 낳고, 그 오해가 결혼까지 한다.',
+     '사건은 해결되지 않고 점점 더 시끄러워질 뿐이다.',
+     '등장인물 전원이 끝까지 서로의 이름을 잘못 알고 있다.',
+     '중간부터 염소 한 마리가 주연급으로 활약한다.',
+     '진지할수록 더 웃기고, 웃길수록 더 진지하다.',
+     '마지막 30분은 전부 단체 몸개그다.'],
+ s3:['"웃음 참기 챌린지 실패 확정."',
+     '명절마다 TV에서 틀어 주는 바로 그 영화.',
+     'NG가 너무 많아서 NG 모음이 본편보다 길다.',
+     '관객 설문 "왜 웃었는지 모르겠지만 웃었다" 1위.',
+     '염소는 이 영화로 신인상 후보에 올랐다.',
+     '"나는 고양이다. 그리고 세금 신고는 내일까지다."']},
+// 로맨스
+{A:['너의','그해 여름','봄날의','다시,','첫눈','우연히','오후 네 시의','파리의','비 오는','안녕,'],
+ B:['고백','연인','편지','약속','첫사랑','온도','정류장','바게트','계절','우리'],
+ s1:['비 오는 날 우산을 같이 쓴 두 사람. 문제는 그게 둘 다 남의 우산이었다는 것.',
+     '10년 만에 첫사랑 {n|을|를} 다시 만났다. 동사무소 번호표 대기 줄에서.',
+     '재벌 3세와 편의점 알바생의 계약 연애. 계약서가 A4 용지로 300장이다.',
+     '매일 같은 버스 정류장에서 마주치는 두 사람. 둘 다 버스를 한 번도 타지 않는다.',
+     '{n|과|와} {m|은|는} 같은 날 같은 사람에게 차였다. 그리고 서로에게 반한다.',
+     '파리의 작은 빵집에서 마지막 바게트를 동시에 집어 든 두 사람.'],
+ s2:['엇갈리는 타이밍 속에 두 사람의 마음이 깊어진다. 와이파이도 자꾸 끊긴다.',
+     '고백하는 데 365일이 걸렸고, 대답하는 데 또 365일이 걸린다.',
+     '설렘, 오해, 눈물, 다시 설렘. 이 순서가 네 번 반복된다.',
+     '모든 것을 걸고 서로를 선택한다. 그 모든 것에는 적금도 포함된다.',
+     '키스 직전마다 누군가의 휴대폰이 울린다.',
+     '사랑은 타이밍이라는데, 이 두 사람은 시계를 볼 줄 모른다.'],
+ s3:['"너를 만나려고 이 정류장에 3년을 서 있었어."',
+     'OST가 음원 차트 1위를 했다. 가사는 "사랑해" 한 단어뿐이다.',
+     '연인과 보면 손을 잡게 되고, 혼자 보면 휴지를 잡게 된다.',
+     '첫 키스 장면이 슬로모션으로 4분이다.',
+     '"우리 사이엔 바게트 하나면 충분해."',
+     '여주인공이 우는 장면이 총 17번 나온다.']},
+// 공포
+{A:['검은','열세 번째','저주받은','소리 없는','지하','붉은 달의','폐쇄된','자정의','버려진','거울 속'],
+ B:['방','손님','인형','비디오','요양원','저택','우물','숨바꼭질','목소리','연체료'],
+ s1:['외딴 폐교에 놀러 간 대학생 다섯 명. 아무도 와이파이 비밀번호를 모른다.',
+     '새로 이사한 집 냉장고 안에서 누군가 계속 반찬을 꺼내 먹고 있다.',
+     '자정이 되면 저절로 켜지는 낡은 비디오테이프. 내용은 전부 남의 가족 여행이다.',
+     '거울 속의 내가 먼저 웃기 시작했다. 그리고 내 칫솔을 썼다.',
+     '밤마다 천장에서 소리가 난다. 확인해 보니 윗집이 아니라 우리 집 천장 안이었다.',
+     '마을 사람들이 모두 같은 시각, 같은 방향을 보고 서 있다.'],
+ s2:['하나둘씩 사람들이 사라진다. 단체 대화방 인원도 같이 줄어든다.',
+     '절대 뒤를 돌아보면 안 된다. 다행히 주인공은 목 디스크가 있다.',
+     '문 두드리는 소리는 바깥이 아니라 안쪽에서 들려왔다.',
+     '저주를 풀 수 있는 시간은 7일. 그중 3일은 공휴일이다.',
+     '불을 켜면 사라지고, 불을 끄면 바로 옆에 있다.',
+     '귀신이 원하는 건 단 하나, 빌려 간 DVD의 반납이다.'],
+ s3:['청소년 관람불가. 보고 나면 화장실 불을 켜 두게 된다.',
+     '"뒤돌아보지 마. 아니, 진짜로."',
+     '촬영장의 소품 인형이 매일 아침 자리를 옮겨 있었다는 소문이 있다.',
+     '엔딩 크레딧이 끝날 때까지 자리를 뜨지 마세요. 그것도 아직 안 떴습니다.',
+     '"연체료는 목숨으로 받는다."',
+     '개봉 첫 주, 극장 화장실 이용률이 두 배로 늘었다.']},
+// SF
+{A:['궤도','넥스트','코스모','제로','네온','타임','오메가','퀀텀','갤럭시','프로젝트'],
+ B:['2187','프론티어','콜로니','패러독스','시그널','오디세이','게이트','엑소더스','호라이즌','리부트'],
+ s1:['서기 2187년, 인류는 화성으로 이주했다. 그런데 화성에도 월세가 있었다.',
+     '4광년 떨어진 곳에서 외계 신호가 왔다. 해독해 보니 "거기 짜장면 집이죠?"였다.',
+     '타임머신 실험에 실패한 {n|이|가} 1987년의 동네 비디오 가게에 떨어진다.',
+     '처음으로 꿈을 꾼 안드로이드. 꿈의 내용은 엑셀 작업이었다.',
+     '우주정거장의 산소가 12시간 뒤 바닥난다. 선장은 지금 낮잠 중이다.',
+     '인공지능 냉장고가 인류를 지배하기로 결심한다.'],
+ s2:['인류의 운명이 한 사람의 선택에 달렸다. 그 사람은 메뉴 하나 고르는 데 40분이 걸린다.',
+     '시간의 고리를 끊지 못하면 같은 월요일이 영원히 반복된다.',
+     '외계 문명과의 첫 접촉. 대화는 전부 이모티콘으로 진행된다.',
+     '로봇과 인간의 경계가 무너진다. 로봇이 먼저 퇴근한다.',
+     '블랙홀 너머에서 또 다른 지구가 발견된다. 거기서도 출근은 해야 한다.',
+     '탈출 포드는 하나, 승무원은 여섯 명. 우주 가위바위보가 시작된다.'],
+ s3:['시각효과상 수상작. 우주선 대부분은 냄비 뚜껑으로 만들었다.',
+     '"우리는 혼자가 아니었다. 다들 바빴을 뿐."',
+     '과학자에게 자문을 받았지만, 과학자는 끝까지 고개를 저었다.',
+     '감독판은 40분 더 길고, 그 40분은 전부 우주 유영이다.',
+     '"미래에도 배달비는 비싸다."',
+     '외계인 역 배우의 대사는 "뿌" 하나뿐이었다.']},
+// 애니메이션
+{A:['꼬마','반짝반짝','구름','무지개','달빛','용감한','신비한','꿈꾸는','하늘','동글동글'],
+ B:['대모험','왕국','친구들','기차','숲','요정','탐험대','마법학교','별사탕','원정대'],
+ s1:['{a|이|가} 숲속 친구들을 구하러 떠난다. 다만 지도를 거꾸로 들고 있다.',
+     '장난감 상자 속 인형들이 밤마다 살아 움직인다. 주로 냉장고를 턴다.',
+     '구름 왕국에 사는 {a|이|가} 처음으로 비를 내리는 법을 배운다.',
+     '바다 밑 마을 소년이 육지를 꿈꾼다. 육지에서는 해산물 축제가 한창이다.',
+     '잃어버린 별 조각을 찾아 나선 {a}. 별은 사실 소파 밑에 있었다.',
+     '말하는 자동차들이 대륙 횡단 레이스에 나선다. 그중 한 대는 세발자전거다.'],
+ s2:['노래하고 춤추며 우정의 의미를 배운다. 노래는 총 14곡이다.',
+     '알록달록한 마법과 귀여운 친구들이 가득하다. 악당도 귀엽다.',
+     '용기를 내면 무엇이든 할 수 있다. 방학 숙제만 빼고.',
+     '온 가족이 함께 보는 따뜻한 모험. 아빠가 제일 많이 운다.',
+     '사라진 색깔을 되찾아야 세상이 다시 빛난다. 첫 번째로 찾는 색은 형광 분홍이다.',
+     '몸은 작지만 누구보다 용감하다. 그리고 간식을 엄청 먹는다.'],
+ s3:['전체 관람가. 주제가가 사흘 동안 머릿속에서 안 나간다.',
+     '"친구는 나눠 먹는 거야. 그래도 마지막 한 개는 내 거야."',
+     '캐릭터 인형이 품절 대란을 일으켰다.',
+     '손으로 그린 셀 애니메이션. 감독의 손목은 지금 휴식 중이다.',
+     '어린이 관객 만족도 1위, 부모 관객 숙면도 1위.',
+     '여름방학 극장가 최고 흥행작.']},
+// 다큐멘터리
+{A:['지구','바다','사라지는','마지막','얼음','시간의','침묵의','푸른','작은','길 위의'],
+ B:['기록','행성','장인','사람들','대륙','비둘기','섬','여정','달팽이','풍경'],
+ s1:['북극곰 한 가족의 1년을 300일 동안 기록했다. 나머지 65일은 제작진이 감기에 걸렸다.',
+     '심해 4,000m, 인간의 눈이 닿지 않던 세계. 거기서 비닐봉지가 발견됐다.',
+     '세상에서 가장 느린 달팽이 경주를 7년 동안 취재했다.',
+     '커피 한 잔이 우리 손에 오기까지. 촬영팀은 그사이 커피를 2,000잔 마셨다.',
+     '동네 비둘기들의 서열 다툼을 3년 동안 추적했다.',
+     '세계에서 가장 긴 줄 서기 대회의 모든 것.'],
+ s2:['내레이션과 실제 인터뷰로 구성되었다. 인터뷰 대상의 절반은 비둘기다.',
+     '연출 없이 있는 그대로 담았다. 그래서 아무 일도 안 일어나는 장면이 40분이다.',
+     '제작진은 3년 동안 현장에 머물렀고, 그중 한 명은 아예 그곳에 정착했다.',
+     '희귀한 장면이 처음으로 카메라에 잡혔다. 촬영 감독은 그때 졸고 있었다.',
+     '전문가 증언과 기록 자료를 차분하게 보여 준다. 아주 차분하게.',
+     '우리가 몰랐던 현실을, 몰라도 됐던 수준까지 자세히 보여 준다.'],
+ s3:['국제 다큐멘터리 영화제 대상 수상.',
+     '"모든 장면은 실제 상황입니다. 달팽이도요."',
+     '촬영 분량 2,000시간 중 1,980시간은 아무것도 움직이지 않는다.',
+     '방송사 특집 다큐멘터리의 극장판.',
+     '내레이션 목소리가 너무 편안해서 관객 대부분이 잠들었다.',
+     '학교 단체 관람 문의가 가장 많은 작품.']},
+// 드라마
+{A:['어느','우리들의','그리운','고요한','늦은','아버지의','작은','긴','따뜻한','오래된'],
+ B:['이발소','국밥','오후','겨울','버스','편지','집','하루','식탁','골목'],
+ s1:['아버지의 낡은 이발소를 물려받은 {n}. 문제는 {n|이|가} 가위를 무서워한다는 것.',
+     '30년 동안 같은 자리에서 국밥을 끓인 어머니. 비법을 물으면 끝까지 "그냥"이다.',
+     '은퇴를 앞둔 시골 버스 기사와 마지막 승객 한 명, 그리고 닭 두 마리.',
+     '오디션에 열두 번 떨어진 배우 지망생 {n}. 열세 번째 배역은 나무다.',
+     '연락이 끊겼던 삼 남매가 할머니의 김장 날 다시 모인다.',
+     '야간 편의점 알바생 {n|과|와} 매일 새벽 3시에 컵라면을 사 가는 손님.'],
+ s2:['평범한 하루 속에서 삶의 의미를 다시 찾는다. 주로 국물 속에서.',
+     '오래 묻어 둔 상처와 마주하고, 결국 같이 밥을 먹는다.',
+     '가족이란 무엇인지 조용히 묻는다. 대답은 김치로 대신한다.',
+     '작은 선택 하나가 인생을 바꾼다. 그 선택은 짬뽕 대신 짜장면이었다.',
+     '서로를 이해하기까지 긴 시간이 걸렸다. 정확히는 2시간 47분.',
+     '말없이 창밖을 보는 장면이 영화의 3분의 1이다.'],
+ s3:['주연 배우가 여우주연상을 받았다. 수상 소감도 2시간이었다.',
+     '"사는 게 다 그렇지. 그래도 밥은 먹자."',
+     '평단의 극찬: "아무 일도 안 일어나는데 눈물이 난다."',
+     '실화를 바탕으로 했다. 닭 두 마리도 실제로 출연했다.',
+     '잔잔하지만 오래 남는 영화. 특히 국밥 냄새가.',
+     '국제영화제 경쟁 부문 초청작.']}
+];
+
+const ROLE_NAMES=['강철민','윤하늘','서도겸','오세라','진유나','백도현','하윤재','표지훈','민채원','남궁별'];
+const ANIMALS=['꼬마 너구리 뭉치','아기 펭귄 콩이','종이비행기 로봇 삐삐','고양이 기사 나비','눈사람 소년 하양','작은 용 뿌뿌'];
+const STARS=['송린','안희랑','김하진','김하준'];
+const EXTRAS=['오세라','백도현','진유나','표지훈','민채원','석태양','유리안','하윤재'];
+const DIRECTORS=['박필름','최컷','이롱테이크','정클로즈업','한슬레이트','조앵글','문레디액션','윤엔지'];
+const BIGSTAR='김하준';
+const STAR_LINES=['대배우 김하준의 {k}번째 주연작.',
+ '김하준이 대역 없이 모든 장면을 직접 소화했다. 국밥 먹는 장면도 포함.',
+ '김하준의 눈빛 연기 하나로 제작비를 전부 회수했다.',
+ '"김하준이 나온다." 이 한 줄로 개봉 첫날 전 회차 매진.',
+ '김하준은 이 작품에서 대사 없이 눈썹만으로 연기했다.',
+ '시상식에서 김하준이 상을 너무 많이 받아 트로피를 수레로 옮겼다.',
+ '촬영장에 김하준이 나타나자 조명이 저절로 밝아졌다는 증언이 있다.'];
+const RATING=[['15세'],['12세','15세'],['12세','15세'],['청소년 관람불가'],['12세'],['전체'],['전체'],['12세','15세']];
+const RUNTIME=[[95,140],[88,120],[100,135],[85,110],[105,170],[70,105],[60,120],[110,175]];
+
+</script>
+<script>
+// ===== 별빛 비디오: DVD 정리 게임 =====
+(function(){
+'use strict';
+const $=s=>document.getElementById(s);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const SEED=20261216;
+const rng=mulberry32(SEED);
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function hasJong(w){const ch=w.charCodeAt(w.length-1);if(ch<0xAC00||ch>0xD7A3)return false;return (ch-0xAC00)%28!==0;}
+function fillT(t,v){return t.replace(/\{(\w)(?:\|([^|}]*)\|([^}]*))?\}/g,(m,k,a,b)=>{const w=String(v[k]);return a===undefined?w:w+(hasJong(w)?a:b);});}
+const fmt=n=>Math.floor(n).toLocaleString('ko-KR');
+
+// ---------- 밸런스 ----------
+const ZONES=[
+ {name:'카운터 & 신작 코너',x0:0,x1:12,z0:-5,z1:5,n:400,val:3,door:0,upw:4,rare:4,floor:0,wall:0x6b4a3a},
+ {name:'메인 홀',x0:12,x1:32,z0:-8,z1:8,n:1600,val:4,door:300,upw:4,rare:8,floor:1,wall:0x2f4f6b},
+ {name:'고전 영화관',x0:32,x1:52,z0:-8,z1:8,n:4000,val:5,door:2500,upw:4,rare:10,floor:2,wall:0x5a2a35},
+ {name:'지하 창고',x0:52,x1:82,z0:-12,z1:12,n:14000,val:6,door:12000,upw:12,rare:18,floor:3,wall:0x4a4d52}];
+const N=20000, RARE_N=40, RARE_VAL=60;
+const UP={
+ cap:{name:'대형 장바구니',lv:[5,10,15,25,40,60,90,130,180],cost:[25,70,180,450,1000,2400,5000,10000],fmt:v=>v+'장',desc:'한 번에 들 수 있는 DVD 수'},
+ spd:{name:'롤러스케이트',lv:[3.5,4.2,5,6,7],cost:[40,180,700,2200],fmt:v=>v+'m/s',desc:'이동 속도'},
+ rad:{name:'쓸어담기 집게',lv:[0,0.5,0.8,1.2,1.6,2.1,2.7],cost:[150,450,1200,3000,7000,14000],fmt:v=>v===0?'한 장씩':'반경 '+v+'m',desc:'클릭 한 번에 조준한 곳 주변의 DVD를 한꺼번에 집습니다. 장르 필터를 켜면 그 장르만 집습니다.',req:'scan'},
+ mul:{name:'대여료 인상',lv:[1,1.5,2,2.5,3],cost:[300,1500,5000,14000],fmt:v=>'×'+v,desc:'정리 보상과 대여 수입 배율'}};
+const SCAN_COST=120, BOT_BASE=500, BOT_GROWTH=1.6, BOT_MAX=12, BOT_INTERVAL=2.5, PASSIVE=0.002, PENALTY=1;
+const botCost=n=>Math.round(BOT_BASE*Math.pow(BOT_GROWTH,n)/10)*10;
+
+// ---------- 상태 ----------
+const S={money:0,time:0,lv:{cap:0,spd:0,rad:0,mul:0},scan:false,bots:0,unl:1,shelved:0,rareDone:0,filter:-1,done:false};
+let started=false, paused=true, shopOpen=false;
+
+// ---------- DVD 데이터 ----------
+const px=new Float32Array(N),py=new Float32Array(N),pz=new Float32Array(N),yaw=new Float32Array(N);
+const genre=new Uint8Array(N),ozone=new Uint8Array(N),pzone=new Uint8Array(N),st=new Uint8Array(N),rare=new Uint8Array(N);
+const cellOf=new Int32Array(N),layer=new Int16Array(N),zpos=new Int32Array(N);
+const baseCol=new Float32Array(N*3);
+const GX0=-0.5,GZ0=-12.5,CS=0.25,GW=Math.ceil(83/CS),GH=Math.ceil(25/CS);
+const cells=new Array(GW*GH);
+const zl=ZONES.map(()=>[]);
+function cidx(x,z){let i=Math.floor((x-GX0)/CS),j=Math.floor((z-GZ0)/CS);if(i<0)i=0;if(j<0)j=0;if(i>=GW)i=GW-1;if(j>=GH)j=GH-1;return j*GW+i;}
+function zoneAt(x){for(let i=ZONES.length-1;i>=0;i--)if(x>=ZONES[i].x0)return i;return 0;}
+
+// ---------- Three ----------
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x15121a);
+scene.fog=new THREE.Fog(0x15121a,16,46);
+const camera=new THREE.PerspectiveCamera(72,1,0.05,120);
+camera.rotation.order='YXZ';
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xfff0dc,0x3a3440,0.95));
+scene.add(new THREE.AmbientLight(0xffffff,0.22));
+const dl=new THREE.DirectionalLight(0xfff4e6,0.35);dl.position.set(3,10,4);scene.add(dl);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}return t;}
+const FONT='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+
+// DVD 텍스처
+const coverTex=ctex(128,180,(g,w,h)=>{g.fillStyle='#dcdcdc';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#8a8a8a');g.fillStyle=gr;g.fillRect(8,8,w-16,h-50);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(w*0.62,h*0.38,30,0,7);g.fill();g.fillStyle='#fff';g.fillRect(12,h-36,w-24,9);g.fillRect(12,h-22,w*0.5,6);g.strokeStyle='#555';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);});
+const spineTex=ctex(32,256,(g,w,h)=>{g.fillStyle='#cfcfcf';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(6,40,w-12,150);g.fillStyle='#777';for(let y=50;y<180;y+=14)g.fillRect(10,y,w-20,6);g.fillStyle='#333';g.fillRect(0,0,w,14);g.fillRect(0,h-26,w,26);});
+const sideMat=new THREE.MeshLambertMaterial({color:0xb8b8b8});
+const coverMat=new THREE.MeshLambertMaterial({map:coverTex});
+const spineMat=new THREE.MeshLambertMaterial({map:spineTex});
+const dvdGeo=new THREE.BoxGeometry(0.135,0.014,0.19);
+const dvdMats=[sideMat,sideMat,coverMat,sideMat,sideMat,sideMat];
+const shelfGeo=new THREE.BoxGeometry(0.014,0.19,0.135);
+const shelfMats=[sideMat,sideMat,sideMat,sideMat,spineMat,sideMat];
+
+function makeInst(geo,mats,count){const m=new THREE.InstancedMesh(geo,mats,count);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(count*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;scene.add(m);return m;}
+const floorMesh=makeInst(dvdGeo,dvdMats,N);
+const shelfMesh=makeInst(shelfGeo,shelfMats,N);shelfMesh.count=0;
+const FLY_MAX=1200;
+const flyMesh=makeInst(dvdGeo,dvdMats,FLY_MAX);flyMesh.count=0;
+const FM=floorMesh.instanceMatrix.array, FC=floorMesh.instanceColor.array;
+const SM=shelfMesh.instanceMatrix.array, SC=shelfMesh.instanceColor.array;
+function writeMat(a,i,x,y,z,ry,s){const c=Math.cos(ry)*s,sn=Math.sin(ry)*s,o=i*16;a[o]=c;a[o+1]=0;a[o+2]=-sn;a[o+3]=0;a[o+4]=0;a[o+5]=s;a[o+6]=0;a[o+7]=0;a[o+8]=sn;a[o+9]=0;a[o+10]=c;a[o+11]=0;a[o+12]=x;a[o+13]=y;a[o+14]=z;a[o+15]=1;}
+let floorDirty=true, floorColDirty=true, shelfDirty=true;
+
+function dvdColor(id,out,o){
+ let r,g,b;
+ if(rare[id]){r=1.5;g=1.15;b=0.3;}
+ else if(S.scan){const c=GENRES[genre[id]].color,v=baseCol[id*3+1]*0.35+0.8;r=c[0]*v;g=c[1]*v;b=c[2]*v;if(S.filter>=0&&genre[id]!==S.filter){r*=0.2;g*=0.2;b*=0.2;}}
+ else{r=baseCol[id*3];g=baseCol[id*3+1];b=baseCol[id*3+2];}
+ out[o]=r;out[o+1]=g;out[o+2]=b;
+}
+function refreshFloorColors(){for(let i=0;i<N;i++)if(st[i]===0)dvdColor(i,FC,i*3);floorColDirty=true;}
+
+// ---------- 월드 ----------
+const solids=[]; // {x0,x1,z0,z1}
+const pickables=[]; // shelf/barrier meshes
+const WALL_H=3.2;
+function boxMesh(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m;}
+function wallSeg(x0,x1,z0,z1,mat){if(x1-x0<0.01||z1-z0<0.01)return;boxMesh(x1-x0,WALL_H,z1-z0,mat,(x0+x1)/2,WALL_H/2,(z0+z1)/2);solids.push({x0,x1,z0,z1});}
+
+const floorTex=[
+ ctex(128,128,(g)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#2b2422':'#e8dcc4';g.fillRect(i*64,j*64,64,64);}},true),
+ ctex(128,128,(g)=>{g.fillStyle='#3d5568';g.fillRect(0,0,128,128);g.strokeStyle='#2c3e4d';g.lineWidth=4;g.strokeRect(0,0,128,128);g.fillStyle='rgba(255,255,255,.05)';g.fillRect(8,8,50,50);},true),
+ ctex(128,128,(g)=>{g.fillStyle='#5a1d27';g.fillRect(0,0,128,128);g.fillStyle='#7a2a36';for(let i=0;i<128;i+=32)for(let j=0;j<128;j+=32){g.beginPath();g.arc(i+16,j+16,6,0,7);g.fill();}g.fillStyle='#d4a84a';for(let i=0;i<128;i+=32)for(let j=0;j<128;j+=32)g.fillRect(i+15,j+4,2,4);},true),
+ ctex(128,128,(g)=>{g.fillStyle='#6b6e72';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){g.fillStyle='rgba(0,0,0,'+(Math.random()*0.08)+')';g.fillRect(Math.random()*128,Math.random()*128,3,3);}g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.strokeRect(0,0,128,128);g.fillStyle='rgba(240,200,40,.5)';g.fillRect(0,60,128,4);},true)];
+const floorRep=[1.0,1.6,1.0,4.0];
+
+ZONES.forEach((Z,zi)=>{
+ const w=Z.x1-Z.x0,d=Z.z1-Z.z0;
+ const t=floorTex[Z.floor].clone();t.needsUpdate=true;t.repeat.set(w/floorRep[zi],d/floorRep[zi]);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:t}));fl.rotation.x=-Math.PI/2;fl.position.set(Z.x0+w/2,0,Z.z0+d/2);scene.add(fl);
+ const ce=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({color:0x1c1a22}));ce.rotation.x=Math.PI/2;ce.position.set(Z.x0+w/2,WALL_H,Z.z0+d/2);scene.add(ce);
+ const lp=new THREE.MeshBasicMaterial({color:zi===3?0xd8e4ff:0xfff1d6});
+ for(let x=Z.x0+2;x<Z.x1-1;x+=4)for(let z=Z.z0+2.5;z<Z.z1-1;z+=4){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.35),lp);p.rotation.x=Math.PI/2;p.position.set(x,WALL_H-0.01,z);scene.add(p);}
+ const wm=new THREE.MeshLambertMaterial({color:Z.wall});
+ wallSeg(Z.x0,Z.x1,Z.z1,Z.z1+0.2,wm);wallSeg(Z.x0,Z.x1,Z.z0-0.2,Z.z0,wm);
+ if(zi===0)wallSeg(-0.2,0,Z.z0,Z.z1,wm);
+ const N2=ZONES[zi+1];
+ const zmin=N2?Math.min(Z.z0,N2.z0):Z.z0, zmax=N2?Math.max(Z.z1,N2.z1):Z.z1;
+ if(N2){wallSeg(Z.x1,Z.x1+0.2,zmin-0.2,-1.3,wm);wallSeg(Z.x1,Z.x1+0.2,1.3,zmax+0.2,wm);boxMesh(0.2,WALL_H-2.9,2.6,wm,Z.x1+0.1,2.9+(WALL_H-2.9)/2,0);}
+ else wallSeg(Z.x1,Z.x1+0.2,Z.z0,Z.z1,wm);
+});
+
+// 간판·포스터
+function signTex(text,bg,fg,w=512,h=128,size=64){return ctex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.font='bold '+size+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=fg;g.shadowColor=fg;g.shadowBlur=18;g.fillText(text,w/2,h/2+4);});}
+function plane(tex,w,h,x,y,z,ry,basic=true){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),basic?new THREE.MeshBasicMaterial({map:tex,transparent:true}):new THREE.MeshLambertMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m;}
+plane(signTex('★ 별빛 비디오 ★','#1a0f24','#ff6fd8',1024,160,96),4.2,0.66,0.02,2.55,0,Math.PI/2);
+// 앞 유리창
+const winMat=new THREE.MeshBasicMaterial({color:0x223a5c});
+[-3.3,3.3].forEach(z=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),winMat);m.position.set(0.02,1.4,z);m.rotation.y=Math.PI/2;scene.add(m);});
+const doorM=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.3),new THREE.MeshBasicMaterial({color:0x334a66}));doorM.position.set(0.02,1.15,0);doorM.rotation.y=Math.PI/2;scene.add(doorM);
+// 카운터 + TV
+boxMesh(0.8,1.0,4.4,new THREE.MeshLambertMaterial({color:0x7a4b2a}),2.0,0.5,0);solids.push({x0:1.6,x1:2.4,z0:-2.2,z1:2.2});
+boxMesh(0.5,0.42,0.55,new THREE.MeshLambertMaterial({color:0x2a2a2e}),2.0,1.21,-1.2);
+const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.32),new THREE.MeshBasicMaterial({color:0x66ccff}));tvScreen.position.set(2.26,1.22,-1.2);tvScreen.rotation.y=Math.PI/2;scene.add(tvScreen);
+const tvLabel=plane(signTex('반납은 여기로','#00000000','#ffe28a',512,128,54),1.2,0.3,2.42,0.75,0.8,Math.PI/2);
+const POSTERS=['엉망진창 삼촌','분노의 리모컨','거울 속 연체료','프로젝트 2187','오래된 국밥','반짝반짝 원정대'];
+const posterTex=POSTERS.map((t,i)=>ctex(256,370,(g,w,h)=>{const hue=i*57%360;const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'hsl('+hue+',60%,35%)');gr.addColorStop(1,'hsl('+((hue+40)%360)+',70%,12%)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='hsla('+((hue+180)%360)+',80%,65%,.8)';g.beginPath();g.arc(w/2,h*0.42,70,0,7);g.fill();g.fillStyle='rgba(0,0,0,.5)';g.fillRect(70,190,116,60);g.fillStyle='#fff';g.font='bold 28px '+FONT;g.textAlign='center';g.fillText(t,w/2,h-62);g.font='16px '+FONT;g.fillStyle='#ddd';g.fillText('주연 김하준',w/2,h-32);g.strokeStyle='#000';g.lineWidth=8;g.strokeRect(0,0,w,h);}));
+let pi=0;
+ZONES.forEach((Z,zi)=>{if(zi===3)return;const x=Z.x1-0.01;[-3.2,-5.2,3.2,5.2].forEach(z=>{if(Math.abs(z)>-Z.z0-1)return;plane(posterTex[pi++%6],1.1,1.6,x,1.6,z,-Math.PI/2,false);});});
+
+// 구역 개방 셔터
+const barriers=[];
+ZONES.forEach((Z,zi)=>{if(zi===0)return;const P=ZONES[zi-1];
+ const t=ctex(512,512,(g,w,h)=>{g.fillStyle='#8d9096';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=22){g.fillStyle='#6f7278';g.fillRect(0,y,w,4);}g.fillStyle='rgba(20,18,26,.85)';g.fillRect(40,150,w-80,210);g.fillStyle='#ffd54a';g.font='bold 54px '+FONT;g.textAlign='center';g.fillText('🔒 '+Z.name,w/2,230);g.fillStyle='#fff';g.font='bold 46px '+FONT;g.fillText('개방 $'+fmt(Z.door),w/2,300);g.font='28px '+FONT;g.fillStyle='#ccc';g.fillText('B키 → 상점에서 개방',w/2,345);});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(0.14,2.9,2.6),[new THREE.MeshLambertMaterial({map:t}),new THREE.MeshLambertMaterial({map:t}),sideMat,sideMat,sideMat,sideMat]);
+ m.position.set(P.x1+0.1,1.45,0);scene.add(m);m.userData={barrier:zi};pickables.push(m);
+ const sol={x0:P.x1-0.05,x1:P.x1+0.25,z0:-1.3,z1:1.3};solids.push(sol);
+ plane(signTex('→ '+Z.name,'#120e18','#8fd3ff',768,128,64),2.4,0.4,P.x1-0.02,3.0-0.05,0,-Math.PI/2);
+ barriers.push({zi,mesh:m,sol});
+});
+
+// ---------- 선반 ----------
+const units=[], unitsByGenre=GENRES.map(()=>[]);
+const PER_ROW=119, ROWS=5, UNIT_CAP=PER_ROW*ROWS;
+const boardY=r=>0.08+r*0.38;
+function mergeBoxes(list){const pos=[],nor=[],uv=[];list.forEach(([w,h,d,x,y,z])=>{const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);uv.push(...g.attributes.uv.array);});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g;}
+const unitBoxes=[[2.0,2.0,0.03,0,1.0,-0.2],[0.03,2.02,0.42,-1.0,1.01,0],[0.03,2.02,0.42,1.0,1.01,0]];
+for(let r=0;r<=ROWS;r++)unitBoxes.push([2.0,0.025,0.42,0,boardY(r),0]);
+const unitGeo=mergeBoxes(unitBoxes);
+const unitMat=new THREE.MeshLambertMaterial({color:0x3b2f2a});
+const genreSign=GENRES.map(G=>{const c=G.color.map(v=>Math.round(Math.min(1,v)*255));return signTex(G.name,'rgb('+c.map(v=>v*0.25|0)+')','rgb('+c+')',512,96,60);});
+ZONES.forEach((Z,zi)=>{
+ const span=Z.upw*2.15, cx0=(Z.x0+Z.x1)/2-span/2+1.075;
+ for(let side=0;side<2;side++){
+  for(let k=0;k<Z.upw;k++){
+   const per=Z.upw/4, g=side*4+Math.floor(k/per);
+   const cx=cx0+k*2.15, cz=side===0?Z.z0+0.25:Z.z1-0.25, ry=side===0?0:Math.PI;
+   const m=new THREE.Mesh(unitGeo,unitMat);m.position.set(cx,0,cz);m.rotation.y=ry;scene.add(m);
+   const s=plane(genreSign[g],1.9,0.36,0,2.25,0.0,0);m.add(s);s.position.set(0,2.22,-0.15);s.rotation.y=0;
+   const u={i:units.length,zi,g,cx,cz,ry,fill:0,mesh:m};m.userData={unit:u.i};
+   units.push(u);unitsByGenre[g].push(u);pickables.push(m);
+   solids.push({x0:cx-1.03,x1:cx+1.03,z0:cz-0.23,z1:cz+0.23});
+  }}
+});
+function slotPos(u,s){const row=Math.floor(s/PER_ROW),col=s%PER_ROW;const lx=-0.97+col*0.0163+0.008,ly=boardY(row)+0.0125+0.095,lz=0.06;const c=Math.cos(u.ry),sn=Math.sin(u.ry);return [u.cx+lx*c+lz*sn,ly,u.cz-lx*sn+lz*c];}
+let shelfN=0;
+function reserve(u,g,zi){
+ if(!u||u.fill>=UNIT_CAP){u=null;const L=unitsByGenre[g];for(const v of L)if(v.zi===zi&&v.fill<UNIT_CAP){u=v;break;}if(!u)for(const v of L)if(v.fill<UNIT_CAP){u=v;break;}}
+ if(!u)return null;const s=u.fill++;const p=slotPos(u,s);return {u,idx:shelfN++,x:p[0],y:p[1],z:p[2],ry:u.ry};
+}
+function shelfColor(id,i){const c=rare[id]?[1.5,1.15,0.3]:GENRES[genre[id]].color,v=0.82+baseCol[id*3+1]*0.3;SC[i*3]=c[0]*v;SC[i*3+1]=c[1]*v;SC[i*3+2]=c[2]*v;}
+function placeShelved(r,id){writeMat(SM,r.idx,r.x,r.y,r.z,r.ry,1);shelfDirty=true;}
+
+// ---------- 바닥 ----------
+function floorAdd(id,x,z,ry){
+ const c=cidx(x,z);const a=cells[c]||(cells[c]=[]);layer[id]=a.length;a.push(id);cellOf[id]=c;
+ px[id]=x;pz[id]=z;yaw[id]=ry;py[id]=0.0075+layer[id]*0.0145;st[id]=0;
+ const zi=zoneAt(x);pzone[id]=zi;zpos[id]=zl[zi].length;zl[zi].push(id);
+ writeMat(FM,id,x,py[id],z,ry,1);dvdColor(id,FC,id*3);floorDirty=floorColDirty=true;
+}
+function floorRemove(id){
+ const a=cells[cellOf[id]];const k=a.indexOf(id);a.splice(k,1);const L=layer[id];
+ for(const o of a)if(layer[o]>L){layer[o]--;py[o]=0.0075+layer[o]*0.0145;writeMat(FM,o,px[o],py[o],pz[o],yaw[o],1);}
+ const zz=zl[pzone[id]],p=zpos[id],last=zz[zz.length-1];zz[p]=last;zpos[last]=p;zz.pop();
+ writeMat(FM,id,0,-10,0,0,0);st[id]=1;floorDirty=true;
+}
+
+// 생성
+(function gen(){
+ let id=0;const rareIds=new Set();
+ ZONES.forEach((Z,zi)=>{
+  const start=id,gs=[];for(let i=0;i<Z.n;i++)gs.push(i%8);
+  for(let i=gs.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[gs[i],gs[j]]=[gs[j],gs[i]];}
+  const xa=zi===0?3.2:Z.x0+0.6,xb=Z.x1-0.6,za=Z.z0+0.85,zb=Z.z1-0.85;
+  const nc=Math.max(3,Math.round(Z.n/180)),C=[];for(let i=0;i<nc;i++)C.push([xa+rng()*(xb-xa),za+rng()*(zb-za),0.5+rng()*1.3]);
+  for(let i=0;i<Z.n;i++,id++){
+   genre[id]=gs[i];ozone[id]=zi;
+   const h=rng();baseCol[id*3]=0.25+0.55*rng();baseCol[id*3+1]=0.25+0.5*rng();baseCol[id*3+2]=0.25+0.55*rng();
+   let x,z,tries=0;
+   do{if(rng()<0.62){const c=C[Math.floor(rng()*nc)];const a=rng()*6.283,r=c[2]*Math.sqrt(-2*Math.log(rng()+1e-9))*0.7;x=c[0]+Math.cos(a)*r;z=c[1]+Math.sin(a)*r;}else{x=xa+rng()*(xb-xa);z=za+rng()*(zb-za);}
+    x=Math.min(xb,Math.max(xa,x));z=Math.min(zb,Math.max(za,z));tries++;
+    const cc=cells[cidx(x,z)];if(!cc||cc.length<22||tries>20)break;}while(true);
+   floorAdd(id,x,z,rng()*6.283);
+  }
+  let r=0;while(r<Z.rare){const k=start+Math.floor(rng()*Z.n);if(!rare[k]){rare[k]=1;r++;}}
+ });
+ for(let i=0;i<N;i++)if(rare[i])dvdColor(i,FC,i*3);
+})();
+
+// ---------- DVD 정보 ----------
+const infoCache=new Map();
+function info(id){
+ if(infoCache.has(id))return infoCache.get(id);
+ const r=mulberry32((id+1)*2654435761^SEED);const g=genre[id],T=TXT[g];
+ let title=pick(r,T.A)+' '+pick(r,T.B);const sx=r();if(sx<0.07)title+=' 2';else if(sx<0.11)title+=': 리턴즈';else if(sx<0.14)title+=' 리마스터';
+ const n=pick(r,ROLE_NAMES);let m=pick(r,ROLE_NAMES);if(m===n)m=ROLE_NAMES[(ROLE_NAMES.indexOf(n)+3)%ROLE_NAMES.length];
+ const v={n,m,a:pick(r,ANIMALS),k:2+Math.floor(r()*300),h:3+Math.floor(r()*56)};
+ // 주연
+ const c1r=r();let c1=c1r<0.3?BIGSTAR:c1r<0.75?STARS[Math.floor(r()*3)]:pick(r,EXTRAS);
+ let c2=r()<0.55?pick(r,STARS):pick(r,EXTRAS);if(c2===c1)c2=pick(r,EXTRAS);
+ const cast=[c1,c2];const star=cast.includes(BIGSTAR);
+ const s1=fillT(pick(r,T.s1),v),s2=fillT(pick(r,T.s2),v);let s3=fillT(pick(r,T.s3),v);
+ if(star&&r()<0.6)s3=fillT(pick(r,STAR_LINES),v);
+ const rt=RUNTIME[g];const o={title,year:1979+Math.floor(r()*46),run:rt[0]+Math.floor(r()*(rt[1]-rt[0])),rating:pick(r,RATING[g]),dir:pick(r,DIRECTORS),cast,star,syn:s1+' '+s2+' '+s3,castLabel:g===5?'목소리 출연':g===6?'내레이션':'주연'};
+ infoCache.set(id,o);if(infoCache.size>400)infoCache.delete(infoCache.keys().next().value);return o;
+}
+
+// ---------- 들고 있는 DVD ----------
+const carried=[];
+const handMesh=new THREE.InstancedMesh(dvdGeo,dvdMats,40);handMesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(120),3);handMesh.frustumCulled=false;handMesh.count=0;
+const handGroup=new THREE.Group();handGroup.position.set(0.3,-0.3,-0.55);handGroup.rotation.set(0.35,-0.25,0);handGroup.scale.setScalar(0.85);handGroup.add(handMesh);camera.add(handGroup);
+function refreshHand(){const n=Math.min(40,carried.length);handMesh.count=n;const a=handMesh.instanceMatrix.array,c=handMesh.instanceColor.array;for(let i=0;i<n;i++){const id=carried[carried.length-n+i];writeMat(a,i,Math.sin(id)*0.01,i*0.0145,Math.cos(id)*0.01,Math.sin(id*7)*0.25,1);const save=S.filter;S.filter=-1;dvdColor(id,c,i*3);S.filter=save;}handMesh.instanceMatrix.needsUpdate=true;handMesh.instanceColor.needsUpdate=true;}
+const handWorld=new THREE.Vector3();
+function handPos(){handGroup.getWorldPosition(handWorld);return [handWorld.x,handWorld.y,handWorld.z];}
+
+// ---------- 날아가는 DVD ----------
+const flights=[];
+const dummy=new THREE.Object3D();
+function fly(id,a,b,dur,arc,onDone){
+ if(flights.length>=FLY_MAX){onDone&&onDone();return;}
+ const col=[0,0,0];const save=S.filter;S.filter=-1;dvdColor(id,col,0);S.filter=save;
+ flights.push({id,a,b,t:0,dur,arc,col,onDone,spin:(Math.random()-0.5)*14});
+}
+function updateFlights(dt){
+ const M=flyMesh.instanceMatrix.array,C=flyMesh.instanceColor.array;let k=0;
+ for(let i=0;i<flights.length;i++){const f=flights[i];f.t+=dt/f.dur;
+  if(f.t>=1){f.onDone&&f.onDone();flights[i]=flights[flights.length-1];flights.pop();i--;continue;}
+  const t=f.t,e=t*t*(3-2*t);dummy.position.set(f.a[0]+(f.b[0]-f.a[0])*e,f.a[1]+(f.b[1]-f.a[1])*e+Math.sin(Math.PI*t)*f.arc,f.a[2]+(f.b[2]-f.a[2])*e);
+  dummy.rotation.set(t*f.spin,t*f.spin*0.7,0);dummy.scale.setScalar(1);dummy.updateMatrix();dummy.matrix.toArray(M,k*16);C[k*3]=f.col[0];C[k*3+1]=f.col[1];C[k*3+2]=f.col[2];k++;}
+ flyMesh.count=k;flyMesh.instanceMatrix.needsUpdate=true;flyMesh.instanceColor.needsUpdate=true;
+}
+
+// ---------- 소리 ----------
+let actx=null;
+function snd(f,dur=0.08,type='square',vol=0.05,f2){if(!actx)return;const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+0.02);}
+const sfx={pick:()=>snd(620,0.07,'triangle',0.06,900),good:()=>{snd(660,0.08,'triangle',0.06);setTimeout(()=>snd(880,0.1,'triangle',0.06),70);setTimeout(()=>snd(1320,0.14,'triangle',0.05),140);},bad:()=>snd(160,0.25,'sawtooth',0.05,90),buy:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,0.12,'sine',0.07),i*60));},full:()=>snd(220,0.12,'square',0.04)};
+
+// ---------- 입력 ----------
+const keys={};
+let yawA=-Math.PI/2,pitch=-0.25;
+const P={x:4,z:0,vx:0,vz:0,bob:0};
+addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(!started)return;
+ if(e.code==='KeyB'||e.code==='Tab'){e.preventDefault();toggleShop();return;}
+ if(S.done)return;
+ if(e.code==='KeyE')interact();
+ if(e.code==='KeyQ')dropAll();
+ if(e.code==='KeyH')$('keys').classList.toggle('hide');
+ const d=e.code.match(/^Digit(\d)$/);if(d){const v=+d[1];if(v<=8)setFilter(v===0?-1:v-1);}
+});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas)return;yawA-=e.movementX*0.0022;pitch-=e.movementY*0.0022;pitch=Math.max(-1.45,Math.min(1.35,pitch));});
+let freeLook=false,everLocked=false,drag=false,dragD=0;
+function enableFree(){if(freeLook||everLocked||!started)return;freeLook=true;paused=false;$('pause').classList.add('hide');toast('이 화면에서는 마우스 잠금이 막혀 있습니다. 마우스를 드래그해 시점을 돌리고, 짧게 클릭해 집으세요.','warn');}
+document.addEventListener('pointerlockerror',enableFree);
+canvas.addEventListener('mousedown',e=>{
+ if(!started||S.done)return;
+ if(freeLook){drag=true;dragD=0;return;}
+ if(document.pointerLockElement!==canvas){if(!shopOpen)lock();return;}
+ if(e.button===0)interact();
+});
+addEventListener('mouseup',e=>{if(freeLook&&drag){drag=false;if(dragD<6&&e.button===0&&e.target===canvas)interact();}});
+addEventListener('mousemove',e=>{if(!freeLook||!drag)return;dragD+=Math.abs(e.movementX)+Math.abs(e.movementY);yawA-=e.movementX*0.004;pitch-=e.movementY*0.004;pitch=Math.max(-1.45,Math.min(1.35,pitch));});
+addEventListener('wheel',e=>{if(document.pointerLockElement!==canvas||!S.scan)return;let f=S.filter+(e.deltaY>0?1:-1);if(f<-1)f=7;if(f>7)f=-1;setFilter(f);},{passive:true});
+function lock(){if(freeLook){paused=false;$('pause').classList.add('hide');return;}if(!canvas.requestPointerLock){enableFree();return;}try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>enableFree());}catch(e){enableFree();}}
+document.addEventListener('pointerlockchange',()=>{const L=document.pointerLockElement===canvas;if(L){everLocked=true;paused=false;$('pause').classList.add('hide');}else if(started&&!shopOpen&&!S.done&&!freeLook){paused=true;$('pause').classList.remove('hide');}});
+
+function setFilter(f){
+ if(!S.scan){if(f!==-1)toast('장르 필터는 「장르 스캐너」를 산 뒤에 쓸 수 있습니다.','warn');return;}
+ S.filter=f;refreshFloorColors();renderFilters();
+}
+
+// ---------- 조준 ----------
+const ray=new THREE.Raycaster();ray.far=3.6;
+const camDir=new THREE.Vector3();
+let hoverId=-1,hoverUnit=null,hoverBarrier=null,aimPt=null;
+const stamp=new Int32Array(GW*GH);let stampN=1;
+function hitDvd(id,ox,oy,oz,dx,dy,dz){
+ const c=Math.cos(yaw[id]),s=Math.sin(yaw[id]);const rx=ox-px[id],ry=oy-py[id],rz=oz-pz[id];
+ const o=[rx*c-rz*s,ry,rx*s+rz*c],d=[dx*c-dz*s,dy,dx*s+dz*c],h=[0.0775,0.013,0.105];
+ let t0=-1e9,t1=1e9;for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-8){if(Math.abs(o[k])>h[k])return -1;continue;}let a=(-h[k]-o[k])/d[k],b=(h[k]-o[k])/d[k];if(a>b){const q=a;a=b;b=q;}if(a>t0)t0=a;if(b<t1)t1=b;if(t0>t1)return -1;}
+ return t1<0?-1:Math.max(t0,0);
+}
+function aim(){
+ camera.getWorldDirection(camDir);const ox=camera.position.x,oy=camera.position.y,oz=camera.position.z,dx=camDir.x,dy=camDir.y,dz=camDir.z;
+ const MAXT=4.6;let best=-1,bt=1e9;stampN++;
+ for(let s=0;s<=MAXT;s+=0.12){if(s>bt+0.3)break;const y=oy+dy*s;if(y>0.75)continue;const x=ox+dx*s,z=oz+dz*s;
+  const ci=Math.floor((x-GX0)/CS),cj=Math.floor((z-GZ0)/CS);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const i=ci+a,j=cj+b;if(i<0||j<0||i>=GW||j>=GH)continue;const c=j*GW+i;if(stamp[c]===stampN)continue;stamp[c]=stampN;const L=cells[c];if(!L)continue;
+   for(const id of L){const t=hitDvd(id,ox,oy,oz,dx,dy,dz);if(t>=0&&t<bt&&t<MAXT){bt=t;best=id;}}}}
+ // 선반 / 셔터
+ ray.set(camera.position,camDir);const hits=ray.intersectObjects(pickables,false);
+ hoverUnit=null;hoverBarrier=null;
+ if(hits.length&&hits[0].distance<bt){const u=hits[0].object.userData;if(u.unit!==undefined)hoverUnit=units[u.unit];else if(u.barrier!==undefined&&!barrierOpen(u.barrier))hoverBarrier=u.barrier;best=-1;}
+ hoverId=best;
+ aimPt=null;
+ if(best>=0)aimPt=[ox+dx*bt,oz+dz*bt];else if(dy<-0.05){const t=-(oy-0.02)/dy;if(t<MAXT)aimPt=[ox+dx*t,oz+dz*t];}
+}
+const barrierOpen=zi=>S.unl>zi;
+
+// ---------- 행동 ----------
+const cap=()=>UP.cap.lv[S.lv.cap], radius=()=>UP.rad.lv[S.lv.rad], mul=()=>UP.mul.lv[S.lv.mul];
+const valueOf=id=>(rare[id]?RARE_VAL:ZONES[ozone[id]].val)*mul();
+function interact(){
+ if(paused&&!shopOpen)return;
+ if(hoverUnit){if(carried.length)deposit(hoverUnit);else toast('들고 있는 DVD가 없습니다. 바닥의 DVD를 먼저 집으세요.','warn');return;}
+ if(hoverBarrier){toast('B키로 상점을 열어 「'+ZONES[hoverBarrier].name+'」 구역을 개방하세요.','warn');return;}
+ pickup();
+}
+function pickup(){
+ const C=cap(),R=radius();
+ if(carried.length>=C){toast('장바구니가 가득 찼습니다 ('+carried.length+'/'+C+'). 맞는 장르 선반에 꽂으세요.','warn');sfx.full();return;}
+ const got=[];
+ if(hoverId>=0)got.push(hoverId);
+ if(R>0&&aimPt){
+  const [cx,cz]=aimPt,R2=R*R,cand=[];
+  const i0=Math.floor((cx-R-GX0)/CS),i1=Math.floor((cx+R-GX0)/CS),j0=Math.floor((cz-R-GZ0)/CS),j1=Math.floor((cz+R-GZ0)/CS);
+  for(let j=Math.max(0,j0);j<=Math.min(GH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(GW-1,i1);i++){const L=cells[j*GW+i];if(!L)continue;
+   for(const id of L){if(id===hoverId||rare[id])continue;if(S.filter>=0&&genre[id]!==S.filter)continue;const dx=px[id]-cx,dz=pz[id]-cz,d=dx*dx+dz*dz;if(d<=R2)cand.push([d,id]);}}
+  cand.sort((a,b)=>a[0]-b[0]);for(const c of cand){if(got.length>=C-carried.length)break;got.push(c[1]);}
+ }
+ if(!got.length)return;
+ const h=handPos();
+ for(const id of got.slice(0,C-carried.length)){const a=[px[id],py[id],pz[id]];floorRemove(id);carried.push(id);fly(id,a,h,0.28+Math.random()*0.12,0.25,null);}
+ refreshHand();sfx.pick();
+}
+function deposit(u){
+ const h=handPos();let good=0,bad=0,earn=0,rr=0;
+ for(const id of carried){
+  if(genre[id]===u.g){const r=reserve(u,u.g,u.zi);if(!r){bad++;continue;}good++;earn+=valueOf(id);if(rare[id]){rr++;S.rareDone++;}S.shelved++;shelfColor(id,r.idx);shelfMesh.count=shelfN;st[id]=2;
+   fly(id,h,[r.x,r.y,r.z],0.35+Math.random()*0.25,0.3,()=>placeShelved(r,id));}
+  else{bad++;const zi=u.zi,Z=ZONES[zi];const dir=Math.cos(u.ry);let x=u.cx+(Math.random()*2-1)*1.2,z=u.cz+dir*(0.8+Math.random()*1.2);x=Math.max(Z.x0+0.3,Math.min(Z.x1-0.3,x));
+   fly(id,h,[x,0.05,z],0.45,0.6,()=>floorAdd(id,x,z,Math.random()*6.283));}
+ }
+ carried.length=0;refreshHand();
+ const pen=Math.min(S.money+earn,bad*PENALTY);S.money+=earn-pen;
+ if(good){sfx.good();toast((rr?'★ 한정판 '+rr+'장 포함! ':'')+'['+GENRES[u.g].name+'] '+good+'장 정리 +$'+fmt(earn),'good');}
+ if(bad){sfx.bad();toast('장르가 다른 DVD '+bad+'장이 바닥으로 튕겨 나갔습니다 (−$'+fmt(pen)+')','bad');}
+ updateHud(true);
+}
+function dropAll(){
+ if(!carried.length)return;const h=handPos();camera.getWorldDirection(camDir);
+ for(const id of carried){let x=P.x+camDir.x*0.9+(Math.random()-0.5)*0.8,z=P.z+camDir.z*0.9+(Math.random()-0.5)*0.8;const Z=ZONES[zoneAt(P.x)];x=Math.max(Z.x0+0.3,Math.min(Z.x1-0.3,x));z=Math.max(Z.z0+0.6,Math.min(Z.z1-0.6,z));fly(id,h,[x,0.05,z],0.35,0.3,()=>floorAdd(id,x,z,Math.random()*6.283));}
+ toast('들고 있던 DVD '+carried.length+'장을 내려놓았습니다.');carried.length=0;refreshHand();
+}
+
+// ---------- 로봇 ----------
+const bots=[];
+const botBody=new THREE.CylinderGeometry(0.22,0.26,0.5,12),botHead=new THREE.SphereGeometry(0.17,12,10);
+function addBot(){
+ const g=new THREE.Group();const b=new THREE.Mesh(botBody,new THREE.MeshLambertMaterial({color:0xffc83d}));b.position.y=0.35;g.add(b);
+ const hd=new THREE.Mesh(botHead,new THREE.MeshLambertMaterial({color:0xe9eef5}));hd.position.y=0.72;g.add(hd);
+ const eye=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.05,0.04),new THREE.MeshBasicMaterial({color:0x33e6ff}));eye.position.set(0,0.74,0.15);g.add(eye);
+ const Z=ZONES[Math.min(S.unl-1,1)];g.position.set((Z.x0+Z.x1)/2,0,0);scene.add(g);
+ bots.push({g,tx:g.position.x,tz:0,timer:Math.random()*BOT_INTERVAL,ph:Math.random()*6});
+}
+function updateBots(dt){
+ for(const b of bots){
+  b.timer-=dt;
+  if(b.timer<=0){b.timer+=BOT_INTERVAL;
+   let zi=zoneAt(b.g.position.x);const has=z=>z<S.unl&&zl[z].some?zl[z].length>0:false;
+   if(!(zi<S.unl&&zl[zi].length)){zi=-1;for(let z=0;z<S.unl;z++)if(zl[z].length){zi=z;break;}}
+   if(zi>=0){const L=zl[zi];let best=-1,bd=1e9;for(let k=0;k<14;k++){const id=L[Math.floor(Math.random()*L.length)];if(rare[id])continue;const dx=px[id]-b.g.position.x,dz=pz[id]-b.g.position.z,d=dx*dx+dz*dz;if(d<bd){bd=d;best=id;}}
+    if(best>=0){const id=best;const r=reserve(null,genre[id],pzone[id]);if(r){const a=[px[id],py[id],pz[id]];floorRemove(id);st[id]=2;S.shelved++;S.money+=valueOf(id);shelfColor(id,r.idx);shelfMesh.count=shelfN;
+      const d=Math.hypot(r.x-a[0],r.z-a[2]);fly(id,a,[r.x,r.y,r.z],0.5+d/14,0.8+d*0.05,()=>placeShelved(r,id));b.tx=a[0];b.tz=a[2];}}}
+  }
+  const p=b.g.position,dx=b.tx-p.x,dz=b.tz-p.z,d=Math.hypot(dx,dz);
+  if(d>0.05){const s=Math.min(d,5*dt);p.x+=dx/d*s;p.z+=dz/d*s;b.g.rotation.y=Math.atan2(dx,dz);}
+  b.ph+=dt*8;b.g.children[0].position.y=0.35+Math.abs(Math.sin(b.ph))*0.04;
+ }
+}
+
+// ---------- 이동 ----------
+function collide(){
+ const R=0.3;
+ for(const s of solids){const cx=Math.max(s.x0,Math.min(P.x,s.x1)),cz=Math.max(s.z0,Math.min(P.z,s.z1));const dx=P.x-cx,dz=P.z-cz,d2=dx*dx+dz*dz;
+  if(d2<R*R){if(d2>1e-9){const d=Math.sqrt(d2);P.x=cx+dx/d*R;P.z=cz+dz/d*R;}else{const l=P.x-s.x0,r=s.x1-P.x,t=P.z-s.z0,b=s.z1-P.z,m=Math.min(l,r,t,b);if(m===l)P.x=s.x0-R;else if(m===r)P.x=s.x1+R;else if(m===t)P.z=s.z0-R;else P.z=s.z1+R;}}}
+ const Z=ZONES[zoneAt(P.x)];P.z=Math.max(Z.z0+R,Math.min(Z.z1-R,P.z));P.x=Math.max(R,Math.min(ZONES[3].x1-R,P.x));
+}
+let lastZone=0;
+function move(dt){
+ const sp=UP.spd.lv[S.lv.spd];let f=0,s=0;
+ if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyD||keys.ArrowRight)s++;if(keys.KeyA||keys.ArrowLeft)s--;
+ const fx=-Math.sin(yawA),fz=-Math.cos(yawA),rx=Math.cos(yawA),rz=-Math.sin(yawA);
+ let vx=fx*f+rx*s,vz=fz*f+rz*s;const l=Math.hypot(vx,vz);if(l>0){vx/=l;vz/=l;}
+ const k=1-Math.exp(-dt*12);P.vx+=(vx*sp-P.vx)*k;P.vz+=(vz*sp-P.vz)*k;
+ P.x+=P.vx*dt;P.z+=P.vz*dt;collide();
+ const v=Math.hypot(P.vx,P.vz);P.bob+=v*dt*2.2;
+ camera.position.set(P.x,1.6+Math.sin(P.bob*3.2)*0.025*Math.min(1,v/3),P.z);camera.rotation.set(pitch,yawA,0);
+ const zi=zoneAt(P.x);if(zi!==lastZone){lastZone=zi;toast('📼 '+ZONES[zi].name+' — 남은 DVD '+fmt(zl[zi].length)+'장');updateHud(true);}
+}
+
+// ---------- 상점 ----------
+function toggleShop(){
+ if(S.done)return;
+ shopOpen=!shopOpen;$('shop').classList.toggle('hide',!shopOpen);
+ if(shopOpen){paused=false;$('pause').classList.add('hide');if(document.pointerLockElement)document.exitPointerLock();renderShop();}
+ else if(freeLook){paused=false;}else{paused=true;$('pause').classList.remove('hide');setTimeout(lock,30);}
+}
+function shopItems(){
+ const it=[];
+ if(S.unl<4){const Z=ZONES[S.unl];it.push({key:'door',name:'🔓 '+Z.name+' 개방',desc:'DVD '+fmt(Z.n)+'장이 쌓인 다음 구역입니다. 1장당 $'+Z.val+'.',cur:'',next:'',cost:Z.door,hl:true});}
+ if(!S.scan)it.push({key:'scan',name:'🔍 장르 스캐너',desc:'케이스가 장르 색으로 보이고, 숫자키(0~8)·마우스 휠로 장르 필터를 쓸 수 있습니다. 한정판(금색)은 라벨이 훼손되어 표시되지 않습니다.',cur:'없음',next:'장착',cost:SCAN_COST,hl:true});
+ for(const k of ['cap','rad','spd','mul']){const U=UP[k],l=S.lv[k];if(U.req==='scan'&&!S.scan){it.push({key:k,name:U.name,desc:U.desc,cur:'',next:'',cost:null,lock:'장르 스캐너 필요'});continue;}
+  it.push({key:k,name:U.name,desc:U.desc,cur:U.fmt(U.lv[l]),next:l<U.cost.length?U.fmt(U.lv[l+1]):'',cost:l<U.cost.length?U.cost[l]:null,max:l>=U.cost.length,lvl:l+1,lvls:U.lv.length});}
+ if(S.unl>=2)it.push({key:'bot',name:'🤖 정리 로봇',desc:'바닥의 DVD를 '+BOT_INTERVAL+'초마다 1장씩 알아서 장르별로 꽂습니다. 한정판은 못 읽습니다.',cur:S.bots+'대',next:S.bots<BOT_MAX?(S.bots+1)+'대':'',cost:S.bots<BOT_MAX?botCost(S.bots):null,max:S.bots>=BOT_MAX});
+ else it.push({key:'bot',name:'🤖 정리 로봇',desc:'',cur:'',next:'',cost:null,lock:'메인 홀 개방 후 구매 가능'});
+ return it;
+}
+function renderShop(){
+ $('shop-money').textContent='$'+fmt(S.money);
+ $('shop-list').innerHTML=shopItems().map(i=>{
+  const can=i.cost!==null&&!i.lock&&S.money>=i.cost;
+  const btn=i.lock?'<span class="lockt">'+i.lock+'</span>':i.max?'<span class="maxt">최대</span>':'<button data-k="'+i.key+'" '+(can?'':'disabled')+'>$'+fmt(i.cost)+'</button>';
+  const lv=i.lvls?'<span class="lv">Lv '+i.lvl+'/'+i.lvls+'</span>':'';
+  const ch=i.cur||i.next?'<div class="chg">'+i.cur+(i.next?' → <b>'+i.next+'</b>':'')+'</div>':'';
+  return '<div class="item'+(i.hl?' hl':'')+(i.lock?' locked':'')+'"><div class="info"><div class="nm">'+i.name+' '+lv+'</div><div class="ds">'+i.desc+'</div>'+ch+'</div><div class="buy">'+btn+'</div></div>';}).join('');
+}
+$('shop-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buy(b.dataset.k);});
+function buy(k){
+ const it=shopItems().find(i=>i.key===k);if(!it||it.cost===null||S.money<it.cost)return;
+ S.money-=it.cost;sfx.buy();
+ if(k==='door'){const zi=S.unl;S.unl++;const B=barriers.find(b=>b.zi===zi);if(B){scene.remove(B.mesh);pickables.splice(pickables.indexOf(B.mesh),1);solids.splice(solids.indexOf(B.sol),1);}toast('🔓 '+ZONES[zi].name+' 개방!','good');}
+ else if(k==='scan'){S.scan=true;refreshFloorColors();refreshHand();renderFilters();toast('🔍 장르 스캐너 장착! 숫자키 1~8로 장르를 고르면 그 장르만 밝게 보입니다.','good');}
+ else if(k==='bot'){S.bots++;addBot();toast('🤖 정리 로봇 '+S.bots+'대 가동','good');}
+ else S.lv[k]++;
+ renderShop();updateHud(true);save();
+}
+$('shop-close').onclick=()=>toggleShop();
+
+// ---------- HUD ----------
+const card=$('card');let cardId=-2;
+function renderCard(){
+ if(hoverId===cardId)return;cardId=hoverId;
+ if(hoverId<0){card.classList.add('hide');return;}
+ const id=hoverId,o=info(id),g=GENRES[genre[id]];
+ const col=rare[id]?'#ffd54a':S.scan?'rgb('+g.color.map(v=>Math.round(Math.min(1,v)*255))+')':'rgb('+[0,1,2].map(k=>Math.round(baseCol[id*3+k]*255))+')';
+ const gtxt=rare[id]?'<span class="q">★ 한정판 · 라벨 훼손 — 줄거리로 판단하세요</span>':S.scan?'<span style="color:'+col+'">'+g.name+'</span>':'<span class="q">??? — 줄거리로 판단하세요</span>';
+ const cast=o.cast.map(c=>c===BIGSTAR?'<b class="star">'+c+' <i>대배우</i></b>':c).join(', ');
+ card.innerHTML='<div class="cv" style="background:linear-gradient(160deg,'+col+',#111)"><div>'+o.title+'</div></div><div class="body"><div class="tt">'+o.title+(rare[id]?' <span class="rare">한정판</span>':'')+'</div><div class="meta">'+o.year+' · '+o.run+'분 · '+o.rating+' · 감독 '+o.dir+'</div><div class="cast">'+o.castLabel+' '+cast+'</div><div class="gen">장르 '+gtxt+'</div><p>'+o.syn+'</p><div class="val">정리 보상 $'+fmt(valueOf(id))+'</div></div>';
+ card.classList.remove('hide');
+}
+function renderFilters(){
+ let h='<span class="fchip'+(S.filter===-1?' on':'')+'" data-f="-1"><kbd>0</kbd>전체</span>';
+ GENRES.forEach((g,i)=>{const c='rgb('+g.color.map(v=>Math.round(Math.min(1,v)*255))+')';h+='<span class="fchip'+(S.filter===i?' on':'')+'" style="--c:'+c+'"><kbd>'+(i+1)+'</kbd><i style="background:'+c+'"></i>'+g.name+'</span>';});
+ $('filters').innerHTML=h;$('filters').classList.toggle('off',!S.scan);$('filter-note').textContent=S.scan?'장르 필터 (숫자키·휠)':'장르 필터: 「장르 스캐너」 구매 후 사용 가능';
+}
+let hudT=0;
+function updateHud(force){
+ hudT-=1;if(!force&&hudT>0)return;hudT=6;
+ $('money').textContent='$'+fmt(S.money);
+ $('income').textContent='대여 수입 +$'+(S.shelved*PASSIVE*mul()).toFixed(1)+'/초';
+ $('prog-label').textContent='정리 '+fmt(S.shelved)+' / '+fmt(N)+'  ('+(S.shelved/N*100).toFixed(1)+'%)';
+ $('barfill').style.width=(S.shelved/N*100)+'%';
+ const zi=zoneAt(P.x);$('zone-label').textContent=ZONES[zi].name+' · 남은 DVD '+fmt(zl[zi].length)+'장';
+ const t=Math.floor(S.time);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ $('rare').textContent='★ 한정판 '+S.rareDone+' / '+RARE_N;
+ $('carry').innerHTML='<b>'+carried.length+'</b> / '+cap()+'<small>장바구니'+(radius()>0?' · 집게 '+radius()+'m':'')+'</small>';
+ $('carry').classList.toggle('full',carried.length>=cap());
+ if(shopOpen)renderShop();
+}
+function updateAimLabel(){
+ const el=$('aimlabel');
+ if(hoverUnit){const g=GENRES[hoverUnit.g];el.innerHTML='<span style="color:rgb('+g.color.map(v=>Math.round(Math.min(1,v)*255))+')">['+g.name+'] 선반</span>'+(carried.length?' — 클릭해서 '+carried.length+'장 꽂기':'');el.classList.remove('hide');}
+ else if(hoverBarrier){el.textContent='🔒 '+ZONES[hoverBarrier].name+' — B키 상점에서 개방';el.classList.remove('hide');}
+ else el.classList.add('hide');
+}
+// 쓸어담기 링
+const ringMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false});
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.94,1,48),ringMat);ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
+function updateRing(){const R=radius();if(R>0&&aimPt&&!hoverUnit&&!hoverBarrier){ring.visible=true;ring.position.set(aimPt[0],0.03,aimPt[1]);ring.scale.setScalar(R);const c=S.filter>=0?GENRES[S.filter].color:[1,1,1];ringMat.color.setRGB(c[0],c[1],c[2]);}else ring.visible=false;}
+
+function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3100);while($('toasts').children.length>5)$('toasts').firstChild.remove();}
+
+// ---------- 저장 ----------
+const SAVE_KEY='starlight-video-v1';
+function save(){
+ if(!started)return;
+ try{const bits=new Uint8Array(N/8);for(let i=0;i<N;i++)if(st[i]===2)bits[i>>3]|=1<<(i&7);let s='';for(let i=0;i<bits.length;i++)s+=String.fromCharCode(bits[i]);
+  localStorage.setItem(SAVE_KEY,JSON.stringify({m:S.money,t:S.time,lv:S.lv,sc:S.scan,b:S.bots,u:S.unl,rd:S.rareDone,d:S.done,bits:btoa(s)}));}catch(e){}
+}
+function load(){
+ let o;try{o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(e){return false;}
+ if(!o||!o.bits)return false;
+ S.money=o.m;S.time=o.t;S.lv=o.lv;S.scan=o.sc;S.unl=o.u;S.rareDone=o.rd||0;
+ for(let zi=1;zi<S.unl;zi++){const B=barriers.find(b=>b.zi===zi);if(B){scene.remove(B.mesh);pickables.splice(pickables.indexOf(B.mesh),1);solids.splice(solids.indexOf(B.sol),1);}}
+ const s=atob(o.bits);for(let i=0;i<N;i++)if(s.charCodeAt(i>>3)&(1<<(i&7))){floorRemove(i);st[i]=2;const r=reserve(null,genre[i],ozone[i]);if(r){shelfColor(i,r.idx);placeShelved(r,i);}S.shelved++;}
+ shelfMesh.count=shelfN;for(let i=0;i<o.b;i++){S.bots++;addBot();}
+ refreshFloorColors();return true;
+}
+function hasSave(){try{return !!localStorage.getItem(SAVE_KEY);}catch(e){return false;}}
+setInterval(save,10000);addEventListener('beforeunload',save);
+
+// ---------- 시작/종료 ----------
+function begin(cont){
+ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+ if(cont&&!load())cont=false;
+ started=true;$('start').classList.add('hide');$('hud').classList.remove('hide');renderFilters();updateHud(true);lock();
+ if(!cont){toast('클릭으로 DVD를 집고, 맞는 장르 선반을 클릭해 꽂으세요.');setTimeout(()=>toast('처음엔 장르 표시가 없습니다. 설명을 읽고 판단하세요!'),1500);}
+}
+$('btn-new').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}begin(false);};
+$('btn-cont').onclick=()=>begin(true);
+if(hasSave())$('btn-cont').classList.remove('hide');
+$('pause').onclick=()=>lock();
+$('btn-restart').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};
+function checkWin(){
+ if(S.done||S.shelved<N||flights.length)return;S.done=true;save();
+ if(document.pointerLockElement)document.exitPointerLock();
+ const t=Math.floor(S.time);$('win-time').textContent=Math.floor(t/60)+'분 '+(t%60)+'초';$('win-money').textContent='$'+fmt(S.money);$('win').classList.remove('hide');sfx.buy();
+}
+
+// ---------- 루프 ----------
+let last=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(0.05,(now-last)/1000);last=now;
+ const run=started&&!S.done&&(!paused||shopOpen);
+ if(run){
+  S.time+=dt;S.money+=S.shelved*PASSIVE*mul()*dt;
+  if(!shopOpen)move(dt);else camera.rotation.set(pitch,yawA,0);
+  updateBots(dt);
+  if(!shopOpen){aim();renderCard();updateAimLabel();updateRing();}
+  updateHud(false);checkWin();
+ }else if(!started){const t=now/1000;camera.position.set(6+Math.sin(t*0.1)*2,2.2,Math.cos(t*0.1)*2);camera.rotation.set(-0.3,-Math.PI/2+Math.sin(t*0.13)*0.6,0);}
+ updateFlights(run?dt:0);
+ tvScreen.material.color.setHSL((now/3000)%1,0.6,0.55+Math.random()*0.05);
+ if(floorDirty){floorMesh.instanceMatrix.needsUpdate=true;floorDirty=false;}
+ if(floorColDirty){floorMesh.instanceColor.needsUpdate=true;floorColDirty=false;}
+ if(shelfDirty){shelfMesh.instanceMatrix.needsUpdate=true;shelfMesh.instanceColor.needsUpdate=true;shelfDirty=false;}
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+window.__G={tp:(x,z)=>{P.x=x;P.z=z;},units_:units,aimNow:()=>{aim();return {hoverId,u:hoverUnit&&hoverUnit.i,aimPt};},cells,px,pz,S,P,zl,units,carried,flights,info,ZONES,genre,st,pickup,deposit:u=>deposit(u),buy,begin,get hoverId(){return hoverId;},setAim:(y,p)=>{yawA=y;pitch=p;}};
+})();
+
+</script>
+</body>
+</html>
